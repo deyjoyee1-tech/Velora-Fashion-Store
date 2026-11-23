@@ -1,0 +1,70 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Order Confirmed | VÊLORA{% endblock %}
+
+{% block content %}
+
+<div class="store-empty">
+
+    <span class="store-eyebrow">
+        THANK YOU FOR CHOOSING VÊLORA
+    </span>
+
+    <h1>Your order has been placed.</h1>
+
+    <p>
+        Your order has been successfully received.
+        Thank you for shopping with us!
+    </p>
+
+    <p>
+        Order number:
+        <strong>{{ order.order_number }}</strong>
+    </p>
+
+    <p>
+        Order date:
+        {{ order.created_at|date:"d M Y, h:i A" }}
+    </p>
+
+    <p>
+        Total:
+        <strong>₹{{ order.total }}</strong>
+    </p>
+
+    <p>
+        Payment:
+        {{ order.get_payment_method_display }}
+        — {{ order.payment_status }}
+    </p>
+
+    <hr>
+
+    <h3>Delivery Details</h3>
+
+    <p>{{ order.full_name }}</p>
+
+    <p>{{ order.address }}</p>
+
+    <p>
+        {{ order.city }}, {{ order.state }} - {{ order.postal_code }}
+    </p>
+
+    <p>Phone: {{ order.phone }}</p>
+
+    <div class="store-actions">
+
+        <a class="store-button" href="{% url 'orders' %}">
+            VIEW MY ORDERS
+        </a>
+
+        <a class="store-button" href="{% url 'shop' %}">
+            CONTINUE SHOPPING
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

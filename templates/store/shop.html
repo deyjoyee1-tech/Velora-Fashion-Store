@@ -1,0 +1,148 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Shop | VÊLORA{% endblock %}
+
+{% block content %}
+
+<div class="store-heading">
+
+    <span class="store-eyebrow">THE VÊLORA COLLECTION</span>
+
+    <h1>
+        {% if category == 'all' %}
+            Discover Your Style
+        {% else %}
+            {{ category_name }} Collection
+        {% endif %}
+    </h1>
+
+    <p>Thoughtfully selected styles for every moment.</p>
+
+</div>
+
+
+<form class="store-filter" method="get" action="{% url 'shop' %}">
+
+    <select name="category">
+
+        <option value="all" {% if category == 'all' %}selected{% endif %}>
+            All Collections
+        </option>
+
+        {% for item in categories %}
+
+            <option value="{{ item.slug }}"
+                {% if category == item.slug %}selected{% endif %}>
+                {{ item.name }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <input
+        type="search"
+        name="search"
+        value="{{ search }}"
+        placeholder="Search products..."
+    >
+
+    <button class="store-button" type="submit">
+        FILTER
+    </button>
+
+</form>
+
+
+<div class="store-grid">
+
+    {% for product in products %}
+
+        <article class="store-card">
+
+            <a href="{% url 'product_detail' product.id %}">
+
+                <div class="store-card-image">
+
+                    {% if product.display_image %}
+
+                        <img
+                            src="{{ product.display_image }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    {% else %}
+
+                        <span>VÊLORA</span>
+
+                    {% endif %}
+
+                </div>
+
+            </a>
+
+
+            <div class="store-card-body">
+
+                <small>{{ product.category.name|upper }}</small>
+
+                <h3>
+                    <a href="{% url 'product_detail' product.id %}">
+                        {{ product.name }}
+                    </a>
+                </h3>
+
+                <strong>₹{{ product.price }}</strong>
+
+
+                <div class="store-card-actions">
+
+                    <a
+                        class="store-button"
+                        href="{% url 'product_detail' product.id %}"
+                    >
+                        VIEW DETAILS
+                    </a>
+
+
+                    {% if user.is_authenticated %}
+
+                        <form method="post" action="{% url 'cart_add' product.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit">
+                                ADD TO BAG
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <a
+                            class="store-button"
+                            href="{% url 'login' %}?next={% url 'product_detail' product.id %}"
+                        >
+                            LOGIN TO SHOP
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="store-empty">
+            No products found. Please try another category or search.
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,82 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}My Orders | VÊLORA{% endblock %}
+
+{% block content %}
+
+<div class="store-heading">
+
+    <span class="store-eyebrow">YOUR VÊLORA JOURNEY</span>
+
+    <h1>My Orders</h1>
+
+    <p>Keep track of your VÊLORA purchases.</p>
+
+</div>
+
+
+{% if orders %}
+
+    <table class="store-table">
+
+        <thead>
+            <tr>
+                <th>ORDER</th>
+                <th>DATE</th>
+                <th>STATUS</th>
+                <th>TOTAL</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for order in orders %}
+
+                <tr>
+
+                    <td>
+                        <a href="{% url 'order_success' order.id %}">
+                            {{ order.order_number }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {{ order.created_at|date:'d M Y' }}
+                    </td>
+
+                    <td>
+                        <span class="status-pill">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <strong>₹{{ order.total }}</strong>
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+{% else %}
+
+    <div class="store-empty">
+
+        <h2>You haven't placed an order yet.</h2>
+
+        <p>Your next favourite piece might be waiting for you.</p>
+
+        <a class="store-button" href="{% url 'shop' %}">
+            START EXPLORING
+        </a>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

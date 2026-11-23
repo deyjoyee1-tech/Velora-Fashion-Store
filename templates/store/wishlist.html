@@ -1,0 +1,113 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Wishlist | VÊLORA{% endblock %}
+
+{% block content %}
+
+<div class="store-heading">
+
+    <span class="store-eyebrow">SAVED WITH LOVE</span>
+
+    <h1>My Wishlist</h1>
+
+    <p>Your collection of favourite VÊLORA pieces.</p>
+
+</div>
+
+
+{% if items %}
+
+    <div class="store-grid">
+
+        {% for item in items %}
+
+            <article class="store-card">
+
+                <a href="{% url 'product_detail' item.product.id %}">
+
+                    <div class="store-card-image">
+
+                        {% if item.product.display_image %}
+
+                            <img
+                                src="{{ item.product.display_image }}"
+                                alt="{{ item.product.name }}"
+                            >
+
+                        {% else %}
+
+                            <span>VÊLORA</span>
+
+                        {% endif %}
+
+                    </div>
+
+                </a>
+
+
+                <div class="store-card-body">
+
+                    <h3>
+                        <a href="{% url 'product_detail' item.product.id %}">
+                            {{ item.product.name }}
+                        </a>
+                    </h3>
+
+                    <strong>₹{{ item.product.price }}</strong>
+
+
+                    <div class="store-card-actions">
+
+                        <a
+                            class="store-button"
+                            href="{% url 'product_detail' item.product.id %}"
+                        >
+                            VIEW DETAILS
+                        </a>
+
+
+                        <form
+                            method="post"
+                            action="{% url 'wishlist_toggle' item.product.id %}"
+                        >
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="next"
+                                value="{% url 'wishlist' %}"
+                            >
+
+                            <button type="submit">
+                                REMOVE
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="store-empty">
+
+        <h2>Your wishlist is waiting for your favourites.</h2>
+
+        <a class="store-button" href="{% url 'shop' %}">
+            DISCOVER VÊLORA
+        </a>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

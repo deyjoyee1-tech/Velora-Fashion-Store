@@ -1,0 +1,60 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Login | VÊLORA{% endblock %}
+
+{% block content %}
+
+<section class="store-panel">
+
+    <div class="store-heading">
+
+        <span class="store-eyebrow">WELCOME BACK</span>
+
+        <h1>Login to VÊLORA</h1>
+
+        <p>Sign in to continue your shopping experience.</p>
+
+    </div>
+
+
+    <form class="store-form" method="post">
+
+        {% csrf_token %}
+
+        <p>
+            <label for="username">USERNAME</label>
+
+            <input
+                id="username"
+                name="username"
+                required
+                autocomplete="username"
+            >
+        </p>
+
+        <p>
+            <label for="password">PASSWORD</label>
+
+            <input
+                id="password"
+                type="password"
+                name="password"
+                required
+                autocomplete="current-password"
+            >
+        </p>
+
+        <button type="submit">LOGIN</button>
+
+    </form>
+
+
+    <p style="margin-top:20px">
+        New to VÊLORA?
+        <a href="{% url 'register' %}">Create an account</a>
+    </p>
+
+</section>
+
+{% endblock %}

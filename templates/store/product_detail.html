@@ -1,0 +1,165 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} | VÊLORA{% endblock %}
+
+{% block content %}
+
+<div class="product-detail">
+
+    <div class="product-detail-image">
+
+        {% if product.display_image %}
+            <img src="{{ product.display_image }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="store-empty">VÊLORA</div>
+        {% endif %}
+
+    </div>
+
+
+    <div class="product-detail-copy">
+
+        <span class="store-eyebrow">
+            {{ product.category.name|upper }} · VÊLORA
+        </span>
+
+        <h1>{{ product.name }}</h1>
+
+        <div class="product-price">
+            ₹{{ product.price }}
+        </div>
+
+        <p>
+            {{ product.description|default:'A thoughtfully selected VÊLORA piece, designed to bring effortless style to your wardrobe.' }}
+        </p>
+
+
+        <p>
+            {% if product.stock > 0 %}
+                <span class="status-pill">
+                    IN STOCK · {{ product.stock }} AVAILABLE
+                </span>
+            {% else %}
+                <span class="status-pill">
+                    CURRENTLY OUT OF STOCK
+                </span>
+            {% endif %}
+        </p>
+
+
+        {% if user.is_authenticated %}
+
+            <form method="post" action="{% url 'cart_add' product.id %}">
+
+                {% csrf_token %}
+
+                <button
+                    class="store-button"
+                    type="submit"
+                    {% if product.stock < 1 %}disabled{% endif %}
+                >
+                    ADD TO BAG
+                </button>
+
+            </form>
+
+
+            <form
+                method="post"
+                action="{% url 'wishlist_toggle' product.id %}"
+                style="margin-top:12px"
+            >
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{% url 'product_detail' product.id %}"
+                >
+
+                <button class="store-button" type="submit">
+                    ♡ SAVE TO WISHLIST
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <a
+                class="store-button"
+                href="{% url 'login' %}?next={% url 'product_detail' product.id %}"
+            >
+                LOGIN TO SHOP
+            </a>
+
+        {% endif %}
+
+
+        <p style="margin-top:25px">
+
+            <a href="{% url 'shop' %}?category={{ product.category.slug }}">
+                ← BACK TO COLLECTION
+            </a>
+
+        </p>
+
+    </div>
+
+</div>
+
+
+{% if related %}
+
+    <div class="store-heading" style="margin-top:70px">
+
+        <span class="store-eyebrow">YOU MAY ALSO LIKE</span>
+
+        <h1>More to Discover</h1>
+
+    </div>
+
+
+    <div class="store-grid">
+
+        {% for item in related %}
+
+            <article class="store-card">
+
+                <a href="{% url 'product_detail' item.id %}">
+
+                    <div class="store-card-image">
+
+                        {% if item.display_image %}
+                            <img src="{{ item.display_image }}" alt="{{ item.name }}">
+                        {% else %}
+                            VÊLORA
+                        {% endif %}
+
+                    </div>
+
+                </a>
+
+
+                <div class="store-card-body">
+
+                    <h3>
+                        <a href="{% url 'product_detail' item.id %}">
+                            {{ item.name }}
+                        </a>
+                    </h3>
+
+                    <strong>₹{{ item.price }}</strong>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

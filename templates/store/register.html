@@ -1,0 +1,79 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Create Account | VÊLORA{% endblock %}
+
+{% block content %}
+
+<section class="store-panel">
+
+    <div class="store-heading">
+
+        <span class="store-eyebrow">
+            JOIN THE VÊLORA COMMUNITY
+        </span>
+
+        <h1>Create Account</h1>
+
+        <p>A little more style, made personal.</p>
+
+    </div>
+
+
+    <form class="store-form" method="post">
+
+        {% csrf_token %}
+
+        <p>
+            <label for="id_username">USERNAME</label>
+
+            {{ form.username }}
+
+            {{ form.username.errors }}
+        </p>
+
+
+        <p>
+            <label for="email">EMAIL ADDRESS</label>
+
+            <input
+                id="email"
+                type="email"
+                name="email"
+                required
+                autocomplete="email"
+            >
+        </p>
+
+
+        <p>
+            <label for="id_password1">PASSWORD</label>
+
+            {{ form.password1 }}
+
+            {{ form.password1.errors }}
+        </p>
+
+
+        <p>
+            <label for="id_password2">CONFIRM PASSWORD</label>
+
+            {{ form.password2 }}
+
+            {{ form.password2.errors }}
+        </p>
+
+
+        <button type="submit">CREATE ACCOUNT</button>
+
+    </form>
+
+
+    <p style="margin-top:20px">
+        Already registered?
+        <a href="{% url 'login' %}">Login</a>
+    </p>
+
+</section>
+
+{% endblock %}

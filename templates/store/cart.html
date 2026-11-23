@@ -1,0 +1,127 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Shopping Bag | VÊLORA{% endblock %}
+
+{% block content %}
+
+<div class="store-heading">
+    <span class="store-eyebrow">YOUR SELECTION</span>
+    <h1>Shopping Bag</h1>
+</div>
+
+
+{% if items %}
+
+    <table class="store-table">
+
+        <thead>
+            <tr>
+                <th>PRODUCT</th>
+                <th>PRICE</th>
+                <th>QUANTITY</th>
+                <th>SUBTOTAL</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in items %}
+
+                <tr>
+
+                    <td>
+                        <a href="{% url 'product_detail' item.product.id %}">
+                            {{ item.product.name }}
+                        </a>
+                    </td>
+
+                    <td>₹{{ item.product.price }}</td>
+
+                    <td>
+
+                        <form method="post" action="{% url 'cart_update' item.id %}">
+
+                            {% csrf_token %}
+
+                            <input
+                                type="number"
+                                name="quantity"
+                                value="{{ item.quantity }}"
+                                min="1"
+                                max="{{ item.product.stock }}"
+                                required
+                            >
+
+                            <button class="plain-link" type="submit">
+                                UPDATE
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                    <td>₹{{ item.line_total }}</td>
+
+                    <td>
+
+                        <form method="post" action="{% url 'cart_remove' item.id %}">
+
+                            {% csrf_token %}
+
+                            <button class="plain-link" type="submit">
+                                REMOVE
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+
+    <div class="store-total">
+
+        Subtotal: ₹{{ subtotal }}<br>
+        Shipping: ₹{{ shipping }}<br>
+
+        <strong>Total: ₹{{ total }}</strong>
+
+    </div>
+
+
+    <div class="store-actions">
+
+        <a class="store-button" href="{% url 'shop' %}">
+            CONTINUE SHOPPING
+        </a>
+
+        <a class="store-button" href="{% url 'checkout' %}">
+            PROCEED TO CHECKOUT
+        </a>
+
+    </div>
+
+
+{% else %}
+
+    <div class="store-empty">
+
+        <h2>Your bag is waiting for something lovely.</h2>
+
+        <a class="store-button" href="{% url 'shop' %}">
+            EXPLORE THE COLLECTION
+        </a>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

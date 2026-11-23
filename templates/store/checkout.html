@@ -1,0 +1,157 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | VÊLORA{% endblock %}
+
+{% block content %}
+
+<div class="store-heading">
+    <span class="store-eyebrow">ALMOST YOURS</span>
+    <h1>Delivery & Checkout</h1>
+</div>
+
+
+<div style="
+    display:grid;
+    grid-template-columns:minmax(0,2fr) minmax(260px,1fr);
+    gap:35px;
+    align-items:start;
+">
+
+    <section class="store-panel" style="max-width:none;margin:0">
+
+        <form class="store-form" method="post">
+
+            {% csrf_token %}
+
+            <p>
+                <label for="full_name">FULL NAME</label>
+                <input
+                    id="full_name"
+                    name="full_name"
+                    value="{{ request.user.get_full_name }}"
+                    required
+                >
+            </p>
+
+            <p>
+                <label for="email">EMAIL</label>
+                <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    value="{{ request.user.email }}"
+                    required
+                >
+            </p>
+
+            <p>
+                <label for="phone">PHONE</label>
+                <input
+                    id="phone"
+                    type="tel"
+                    name="phone"
+                    required
+                >
+            </p>
+
+            <p>
+                <label for="address">DELIVERY ADDRESS</label>
+                <textarea
+                    id="address"
+                    name="address"
+                    rows="3"
+                    required
+                ></textarea>
+            </p>
+
+            <p>
+                <label for="city">CITY</label>
+                <input id="city" name="city" required>
+            </p>
+
+            <p>
+                <label for="state">STATE</label>
+                <input id="state" name="state" required>
+            </p>
+
+            <p>
+                <label for="postal_code">POSTAL CODE</label>
+                <input
+                    id="postal_code"
+                    name="postal_code"
+                    inputmode="numeric"
+                    required
+                >
+            </p>
+
+            <p>
+                <label for="payment_method">PAYMENT METHOD</label>
+
+                <select id="payment_method" name="payment_method">
+
+                    <option value="COD">
+                        Cash on Delivery
+                    </option>
+
+                    <option value="ONLINE_DEMO">
+                        Online Payment (Demo only - no real charge)
+                    </option>
+
+                </select>
+            </p>
+
+            <button type="submit">
+                PLACE ORDER
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <aside class="store-panel" style="max-width:none;margin:0;height:max-content">
+
+        <h2>Order Summary</h2>
+
+        {% for item in items %}
+
+            <p>
+                {{ item.product.name }} × {{ item.quantity }}
+
+                <strong>₹{{ item.line_total }}</strong>
+            </p>
+
+        {% endfor %}
+
+        <hr>
+
+        <p>Subtotal: ₹{{ subtotal }}</p>
+
+        <p>Shipping: ₹{{ shipping }}</p>
+
+        <h3>Total: ₹{{ total }}</h3>
+
+        <small>
+            Online payment is a demonstration only.
+            No real payment will be processed.
+        </small>
+
+    </aside>
+
+</div>
+
+
+<style>
+@media (max-width: 700px) {
+    .store-panel {
+        min-width: 0;
+    }
+
+    .store-panel[style*="grid"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,4 +1,416 @@
 
-.store-page{max-width:1280px;margin:0 auto;padding:55px 5%;min-height:55vh;color:#28231f}.store-heading{text-align:center;margin-bottom:35px}.store-eyebrow{font-size:11px;letter-spacing:3px;color:#997653;text-transform:uppercase}.store-heading h1,.store-panel h1,.product-detail h1{font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(32px,4vw,52px);margin:10px 0}.store-panel{max-width:650px;margin:10px auto 40px;padding:35px;background:#fff;border:1px solid #e9e1d7}.store-form p{margin:14px 0}.store-form label{display:block;font-size:12px;letter-spacing:1px;margin-bottom:6px}.store-form input,.store-form textarea,.store-form select,.store-filter input,.store-filter select{width:100%;padding:12px;border:1px solid #d8cec1;background:#fff;font:inherit}.store-form button,.store-button,.store-card button{border:1px solid #211d19;background:#211d19;color:white;padding:13px 20px;cursor:pointer;text-decoration:none;display:inline-block;font-size:11px;letter-spacing:1.2px}.store-form button:hover,.store-button:hover,.store-card button:hover{background:transparent;color:#211d19}.store-form .helptext,.store-form ul{font-size:12px;color:#766d63}.store-form .errorlist{color:#a33131}.store-filter{display:flex;gap:12px;max-width:700px;margin:0 auto 32px}.store-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.store-card{background:#fff;border:1px solid #eee8e0;min-width:0}.store-card-image{height:290px;background:#f2eee8;display:flex;align-items:center;justify-content:center;overflow:hidden}.store-card-image img{width:100%;height:100%;object-fit:cover}.store-card-body{padding:16px}.store-card-body small{color:#997653;letter-spacing:1.5px}.store-card-body h3{font-size:16px;font-weight:500;margin:8px 0}.store-card-body h3 a{color:inherit;text-decoration:none}.store-card-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.store-card-actions form{margin:0}.store-card-actions button,.store-card-actions a{font-size:10px;padding:10px 12px}.product-detail{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:start}.product-detail-image{background:#f4f0ea;min-height:520px}.product-detail-image img{width:100%;height:100%;max-height:680px;object-fit:cover}.product-detail-copy{padding:30px 0}.product-price{font-size:22px;margin:20px 0}.product-detail-copy p{line-height:1.8;color:#665e56}.store-table{width:100%;border-collapse:collapse;background:white}.store-table th,.store-table td{padding:15px;border-bottom:1px solid #e9e1d7;text-align:left}.store-table input[type=number]{width:75px;padding:8px;border:1px solid #d8cec1}.store-total{text-align:right;margin:25px 0;font-size:17px}.store-empty{text-align:center;padding:55px 15px;background:#f8f5f0}.store-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}.store-messages{max-width:1200px;margin:15px auto;padding:0 20px}.message{padding:12px 16px;background:#f4eee5;color:#55402c;margin:6px 0}.plain-link{border:0;background:none;color:inherit;cursor:pointer;font:inherit;font-size:11px;letter-spacing:1px}.header-icons form{display:inline}.status-pill{display:inline-block;padding:5px 10px;background:#f3eee7;font-size:11px;letter-spacing:1px}
-@media(max-width:900px){.store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-detail{grid-template-columns:1fr;gap:25px}.product-detail-image{min-height:350px}.store-filter{flex-direction:column}}
-@media(max-width:560px){.store-grid{grid-template-columns:1fr}.store-page{padding:35px 5%}.store-panel{padding:22px}.store-table th:nth-child(2),.store-table td:nth-child(2){display:none}}
+/* =========================================
+   VÊLORA STORE PAGES
+========================================= */
+
+.store-page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 55px 5%;
+    min-height: 55vh;
+    color: #28231f;
+}
+
+.store-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.store-eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #997653;
+    text-transform: uppercase;
+}
+
+.store-heading h1,
+.store-panel h1,
+.product-detail h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    font-size: clamp(32px, 4vw, 52px);
+    margin: 10px 0;
+}
+
+.store-panel {
+    max-width: 650px;
+    margin: 10px auto 40px;
+    padding: 35px;
+    background: #fff;
+    border: 1px solid #e9e1d7;
+}
+
+.store-form p {
+    margin: 14px 0;
+}
+
+.store-form label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.store-form input,
+.store-form textarea,
+.store-form select,
+.store-filter input,
+.store-filter select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8cec1;
+    background: #fff;
+    font: inherit;
+}
+
+.store-form button,
+.store-button,
+.store-card-actions button {
+    border: 1px solid #211d19;
+    background: #211d19;
+    color: white;
+    padding: 13px 20px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+}
+
+.store-form button:hover,
+.store-button:hover,
+.store-card-actions button:hover {
+    background: transparent;
+    color: #211d19;
+}
+
+.store-form .helptext,
+.store-form ul {
+    font-size: 12px;
+    color: #766d63;
+}
+
+.store-form .errorlist {
+    color: #a33131;
+}
+
+.store-filter {
+    display: flex;
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto 32px;
+}
+
+.store-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.store-card {
+    background: #fff;
+    border: 1px solid #eee8e0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* =========================================
+   PRODUCT PHOTOGRAPH
+========================================= */
+
+.store-card-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    display: block;
+    background: #f8f5f0;
+}
+
+.store-card-image-link {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.store-card-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    transition: transform .4s ease;
+}
+
+.store-card:hover .store-card-image img {
+    transform: scale(1.035);
+}
+
+/* =========================================
+   FLOATING WISHLIST HEART
+========================================= */
+
+.store-card-image .velora-heart-form {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    z-index: 5;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.store-card-image .velora-heart-button {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #eee5dc;
+    border-radius: 50%;
+    background: #fff;
+    color: #51443c;
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: normal;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,.13);
+    transition: all .25s ease;
+}
+
+.store-card-image .velora-heart-button:hover {
+    background: #fff1f3;
+    color: #d63355;
+    transform: scale(1.08);
+}
+
+.store-card-image .velora-heart-button.is-wishlisted {
+    color: #d63355;
+    background: #fff;
+}
+
+.store-card-image .velora-heart-button:focus-visible {
+    outline: 2px solid #a47755;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   PRODUCT INFORMATION
+========================================= */
+
+.store-card-body {
+    padding: 16px;
+}
+
+.store-card-body small {
+    color: #997653;
+    letter-spacing: 1.5px;
+}
+
+.store-card-body h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 8px 0;
+}
+
+.store-card-body h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.store-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+
+.store-card-actions form {
+    margin: 0;
+}
+
+.store-card-actions button,
+.store-card-actions a {
+    font-size: 10px;
+    padding: 10px 12px;
+}
+
+/* =========================================
+   PRODUCT DETAILS
+========================================= */
+
+.product-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 55px;
+    align-items: start;
+}
+
+.product-detail-image {
+    background: #f4f0ea;
+    min-height: 520px;
+}
+
+.product-detail-image img {
+    width: 100%;
+    height: 100%;
+    max-height: 680px;
+    object-fit: cover;
+}
+
+.product-detail-copy {
+    padding: 30px 0;
+}
+
+.product-price {
+    font-size: 22px;
+    margin: 20px 0;
+}
+
+.product-detail-copy p {
+    line-height: 1.8;
+    color: #665e56;
+}
+
+/* =========================================
+   TABLES AND MESSAGES
+========================================= */
+
+.store-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.store-table th,
+.store-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e9e1d7;
+    text-align: left;
+}
+
+.store-table input[type="number"] {
+    width: 75px;
+    padding: 8px;
+    border: 1px solid #d8cec1;
+}
+
+.store-total {
+    text-align: right;
+    margin: 25px 0;
+    font-size: 17px;
+}
+
+.store-empty {
+    text-align: center;
+    padding: 55px 15px;
+    background: #f8f5f0;
+}
+
+.store-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.store-messages {
+    max-width: 1200px;
+    margin: 15px auto;
+    padding: 0 20px;
+}
+
+.message {
+    padding: 12px 16px;
+    background: #f4eee5;
+    color: #55402c;
+    margin: 6px 0;
+}
+
+.plain-link {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.header-icons form {
+    display: inline;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #f3eee7;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+    .store-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-detail {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .product-detail-image {
+        min-height: 350px;
+    }
+
+    .store-filter {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 560px) {
+    .store-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .store-page {
+        padding: 35px 5%;
+    }
+
+    .store-panel {
+        padding: 22px;
+    }
+
+    .store-card-body {
+        padding: 10px;
+    }
+
+    .store-card-body h3 {
+        font-size: 14px;
+    }
+
+    .store-table th:nth-child(2),
+    .store-table td:nth-child(2) {
+        display: none;
+    }
+}

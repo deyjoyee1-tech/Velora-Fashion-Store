@@ -1,10 +1,12 @@
 
 from django.contrib import admin
+
 from .models import (
     Category,
     CartItem,
     Order,
     OrderItem,
+    OrderRequest,
     Product,
     WishlistItem,
 )
@@ -21,16 +23,54 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category', 'price', 'stock', 'is_available')
+    list_display = (
+        'name',
+        'category',
+        'price',
+        'available_sizes',
+        'stock',
+        'is_available',
+    )
     list_filter = ('category', 'is_available')
     search_fields = ('name', 'description')
     list_editable = ('price', 'stock', 'is_available')
+
+    fieldsets = (
+        ('Product Information', {
+            'fields': (
+                'name',
+                'category',
+                'description',
+                'price',
+            )
+        }),
+        ('Product Images', {
+            'fields': (
+                'image_url',
+                'image_path',
+            )
+        }),
+        ('Size & Stock', {
+            'fields': (
+                'available_sizes',
+                'stock',
+                'is_available',
+            ),
+            'description': 'Enter sizes separated by commas. Example: XS, S, M, L, XL, XXL'
+        }),
+    )
 
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ('product', 'product_name', 'unit_price', 'quantity')
+    readonly_fields = (
+        'product',
+        'product_name',
+        'unit_price',
+        'size',
+        'quantity',
+    )
 
 
 @admin.register(Order)
@@ -43,11 +83,13 @@ class OrderAdmin(admin.ModelAdmin):
         'status',
         'payment_method',
         'created_at',
+        'delivered_at',
     )
     list_filter = ('status', 'payment_method', 'created_at')
     search_fields = ('order_number', 'full_name', 'email', 'phone')
     list_editable = ('status',)
     inlines = [OrderItemInline]
+
     readonly_fields = (
         'order_number',
         'user',
@@ -55,12 +97,105 @@ class OrderAdmin(admin.ModelAdmin):
         'shipping',
         'total',
         'created_at',
+        'delivered_at',
     )
+
+
+@admin.register(OrderRequest)
+class OrderRequestAdmin(admin.ModelAdmin):
+    list_display = (
+        'id',
+        'order',
+        'user',
+        'request_type',
+        'status',
+        'tracking_status',
+        'created_at',
+        'reviewed_at',
+    )
+
+    list_filter = (
+        'request_type',
+        'status',
+        'tracking_status',
+        'created_at',
+    )
+
+    search_fields = (
+        'order__order_number',
+        'user__username',
+        'user__email',
+        'reason',
+    )
+
+    list_editable = (
+        'status',
+        'tracking_status',
+    )
+
+    readonly_fields = (
+        'user',
+        'order',
+        'order_item',
+        'request_type',
+        'reason',
+        'requested_size',
+        'created_at',
+        'updated_at',
+        'reviewed_at',
+    )
+
+    fieldsets = (
+        ('Customer Request', {
+            'fields': (
+                'user',
+                'order',
+                'order_item',
+                'request_type',
+                'reason',
+                'requested_size',
+                'created_at',
+            )
+        }),
+        ('Admin Review & Tracking', {
+            'fields': (
+                'status',
+                'tracking_status',
+                'admin_response',
+                'reviewed_at',
+                'updated_at',
+            )
+        }),
+    )
+
+    actions = (
+        'approve_requests',
+        'reject_requests',
+        'complete_requests',
+    )
+
+    @admin.action(description='Approve selected requests')
+    def approve_requests(self, request, queryset):
+        for order_request in queryset:
+            order_request.status = 'APPROVED'
+            order_request.save()
+
+    @admin.action(description='Reject selected requests')
+    def reject_requests(self, request, queryset):
+        for order_request in queryset:
+            order_request.status = 'REJECTED'
+            order_request.save()
+
+    @admin.action(description='Mark selected requests completed')
+    def complete_requests(self, request, queryset):
+        for order_request in queryset:
+            order_request.status = 'COMPLETED'
+            order_request.save()
 
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-    list_display = ('user', 'product', 'quantity', 'added_at')
+    list_display = ('user', 'product', 'size', 'quantity', 'added_at')
     search_fields = ('user__username', 'product__name')
 
 

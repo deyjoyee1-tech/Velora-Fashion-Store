@@ -18,6 +18,7 @@
         <thead>
             <tr>
                 <th>PRODUCT</th>
+                <th>SIZE</th>
                 <th>PRICE</th>
                 <th>QUANTITY</th>
                 <th>SUBTOTAL</th>
@@ -35,6 +36,14 @@
                         <a href="{% url 'product_detail' item.product.id %}">
                             {{ item.product.name }}
                         </a>
+                    </td>
+
+                    <td>
+                        {% if item.size %}
+                            {{ item.size }}
+                        {% else %}
+                            —
+                        {% endif %}
                     </td>
 
                     <td>₹{{ item.product.price }}</td>

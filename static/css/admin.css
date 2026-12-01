@@ -3324,3 +3324,404 @@ button {
         padding: 19px;
     }
 }
+
+/* =========================================
+   VÊLORA — JAZZMIN LUXURY ADMIN THEME
+========================================= */
+
+:root {
+    --velora-cream: #f7f5f1;
+    --velora-white: #ffffff;
+    --velora-brown: #302720;
+    --velora-gold: #a98260;
+    --velora-gold-light: #c5a582;
+    --velora-muted: #8e857c;
+    --velora-border: #eee8df;
+}
+
+/* Main typography and background */
+body,
+.app-wrapper {
+    font-family: 'DM Sans', sans-serif !important;
+    background: var(--velora-cream) !important;
+    color: var(--velora-brown) !important;
+}
+
+.content-wrapper,
+.app-content {
+    background: var(--velora-cream) !important;
+}
+
+/* Top navigation */
+#jazzy-navbar {
+    background: #fff !important;
+    border-bottom: 1px solid var(--velora-border) !important;
+    box-shadow: 0 3px 15px rgba(48, 39, 32, .035) !important;
+    min-height: 65px;
+}
+
+#jazzy-navbar .nav-link {
+    color: var(--velora-brown) !important;
+    font-weight: 600;
+}
+
+#jazzy-navbar .nav-link:hover {
+    color: var(--velora-gold) !important;
+}
+
+/* Luxury dark chocolate sidebar */
+#jazzy-sidebar {
+    background: #28221e !important;
+    box-shadow: 5px 0 25px rgba(30, 23, 18, .08) !important;
+}
+
+#jazzy-sidebar .sidebar-brand {
+    background: #28221e !important;
+    border-bottom: 1px solid rgba(255,255,255,.09);
+    min-height: 65px;
+}
+
+#jazzy-sidebar .sidebar-brand .brand-link,
+#jazzy-sidebar .brand-link {
+    color: #e9d5bd !important;
+    font-family: 'Playfair Display', serif !important;
+    font-size: 23px !important;
+    font-weight: 700;
+}
+
+#jazzy-sidebar .sidebar-wrapper {
+    background: #28221e !important;
+}
+
+#jazzy-sidebar .nav-link {
+    color: #d0c4b8 !important;
+    border-radius: 9px;
+    margin: 3px 10px;
+    transition: all .2s ease;
+}
+
+#jazzy-sidebar .nav-link:hover {
+    background: rgba(197,165,130,.13) !important;
+    color: #e8c9a5 !important;
+}
+
+#jazzy-sidebar .nav-link.active {
+    background: linear-gradient(90deg, #a98260, #896746) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(169,130,96,.2);
+}
+
+#jazzy-sidebar .nav-icon {
+    color: #c5a582 !important;
+}
+
+/* Page headings */
+.content-header h1,
+.content-header h2 {
+    font-family: 'Playfair Display', serif !important;
+    color: var(--velora-brown) !important;
+    font-weight: 600 !important;
+}
+
+/* Dashboard cards and content panels */
+.card,
+.info-box,
+.small-box {
+    border: 1px solid var(--velora-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 7px 25px rgba(48,39,32,.045) !important;
+    overflow: hidden;
+}
+
+.card-header {
+    background: #fff !important;
+    border-bottom: 1px solid var(--velora-border) !important;
+    color: var(--velora-brown) !important;
+    font-weight: 700;
+}
+
+/* Tables */
+.table,
+#result_list {
+    background: #fff !important;
+}
+
+.table thead th,
+#result_list thead th {
+    background: #f4efe8 !important;
+    color: #554437 !important;
+    font-weight: 700;
+    border-bottom: 1px solid var(--velora-border) !important;
+}
+
+.table td,
+.table th,
+#result_list td,
+#result_list th {
+    border-color: var(--velora-border) !important;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover,
+#result_list tbody tr:hover {
+    background: #faf7f2 !important;
+}
+
+/* Buttons */
+.btn-primary,
+input[type="submit"].default,
+.submit-row input.default {
+    background: var(--velora-gold) !important;
+    border-color: var(--velora-gold) !important;
+    color: #fff !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+}
+
+.btn-primary:hover,
+input[type="submit"].default:hover {
+    background: #896746 !important;
+    border-color: #896746 !important;
+}
+
+/* Forms */
+.form-control,
+.form-select,
+select,
+textarea,
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"] {
+    border: 1px solid #e8dfd4 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--velora-gold) !important;
+    box-shadow: 0 0 0 3px rgba(169,130,96,.12) !important;
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+    background: transparent !important;
+}
+
+.breadcrumb-item,
+.breadcrumb-item a {
+    color: var(--velora-muted) !important;
+}
+
+/* Footer */
+.main-footer {
+    background: #fff !important;
+    border-top: 1px solid var(--velora-border) !important;
+    color: var(--velora-muted) !important;
+}
+
+/* Responsive spacing */
+@media (max-width: 768px) {
+    .content-wrapper {
+        padding: 10px !important;
+    }
+
+    .card {
+        border-radius: 10px !important;
+    }
+}
+
+
+/* =========================================
+   VÊLORA — FINAL JAZZMIN COLOUR OVERRIDE
+   Champagne gold + ivory + dark chocolate
+========================================= */
+
+:root,
+html,
+[data-bs-theme="light"] {
+    --bs-primary: #a98260 !important;
+    --bs-primary-rgb: 169, 130, 96 !important;
+
+    --bs-success: #a98260 !important;
+    --bs-success-rgb: 169, 130, 96 !important;
+
+    --bs-info: #a98260 !important;
+    --bs-info-rgb: 169, 130, 96 !important;
+
+    --bs-warning: #c5a582 !important;
+    --bs-warning-rgb: 197, 165, 130 !important;
+
+    --bs-secondary: #75675b !important;
+    --bs-secondary-rgb: 117, 103, 91 !important;
+
+    --bs-body-bg: #f7f5f1 !important;
+    --bs-body-color: #302a25 !important;
+    --bs-border-color: #eee8df !important;
+}
+
+/* Main page */
+html body,
+body.bg-body-tertiary,
+.content-wrapper,
+.app-content {
+    background: #f7f5f1 !important;
+    color: #302a25 !important;
+    font-family: 'DM Sans', sans-serif !important;
+}
+
+/* Top navigation */
+#jazzy-navbar,
+.app-header {
+    background: #ffffff !important;
+    border-bottom: 1px solid #eee8df !important;
+}
+
+/* Sidebar */
+#jazzy-sidebar,
+#jazzy-sidebar .sidebar-wrapper,
+#jazzy-sidebar .sidebar-brand {
+    background: #29221d !important;
+}
+
+#jazzy-sidebar .brand-link {
+    color: #e9d5bd !important;
+    font-family: 'Playfair Display', serif !important;
+}
+
+#jazzy-sidebar .nav-link {
+    color: #d0c4b8 !important;
+    border-radius: 8px !important;
+}
+
+#jazzy-sidebar .nav-link:hover {
+    background: rgba(197, 165, 130, .14) !important;
+    color: #e8c9a5 !important;
+}
+
+#jazzy-sidebar .nav-link.active {
+    background: #a98260 !important;
+    color: #ffffff !important;
+}
+
+#jazzy-sidebar .nav-icon {
+    color: #c5a582 !important;
+}
+
+/* All normal action buttons */
+html body .btn-primary,
+html body .btn-success,
+html body .btn-info,
+html body .btn-secondary,
+html body .btn-warning,
+html body button[type="submit"],
+html body input[type="submit"],
+html body .submit-row input.default,
+html body .object-tools a,
+html body .pagination .active .page-link {
+    background: #a98260 !important;
+    background-color: #a98260 !important;
+    border-color: #a98260 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* Button hover */
+html body .btn-primary:hover,
+html body .btn-success:hover,
+html body .btn-info:hover,
+html body .btn-secondary:hover,
+html body .btn-warning:hover,
+html body button[type="submit"]:hover,
+html body input[type="submit"]:hover,
+html body .submit-row input.default:hover,
+html body .object-tools a:hover {
+    background: #806044 !important;
+    background-color: #806044 !important;
+    border-color: #806044 !important;
+    color: #ffffff !important;
+}
+
+/* Keep delete/danger actions red */
+html body .btn-danger,
+html body .deletelink,
+html body .submit-row input.deletelink {
+    background: #b84d4d !important;
+    border-color: #b84d4d !important;
+    color: #ffffff !important;
+}
+
+/* Cards */
+html body .card,
+html body .info-box,
+html body .small-box {
+    background: #ffffff !important;
+    border: 1px solid #eee8df !important;
+    border-radius: 14px !important;
+    box-shadow: 0 7px 25px rgba(48, 39, 32, .045) !important;
+}
+
+html body .card-header {
+    background: #ffffff !important;
+    color: #302720 !important;
+    border-bottom: 1px solid #eee8df !important;
+}
+
+/* Tables */
+html body .table thead th,
+html body #result_list thead th {
+    background: #f1e9df !important;
+    color: #554437 !important;
+}
+
+html body .table td,
+html body .table th,
+html body #result_list td,
+html body #result_list th {
+    border-color: #eee8df !important;
+}
+
+html body #result_list tbody tr:hover {
+    background: #faf7f2 !important;
+}
+
+/* Forms */
+html body .form-control,
+html body .form-select,
+html body select,
+html body textarea,
+html body input {
+    border-color: #e8dfd4 !important;
+    border-radius: 7px !important;
+}
+
+html body .form-control:focus,
+html body .form-select:focus,
+html body select:focus,
+html body textarea:focus,
+html body input:focus {
+    border-color: #a98260 !important;
+    box-shadow: 0 0 0 3px rgba(169, 130, 96, .13) !important;
+}
+
+/* Links and headings */
+html body a,
+html body .text-primary {
+    color: #98734f !important;
+}
+
+html body .content-header h1,
+html body .content-header h2 {
+    color: #302720 !important;
+    font-family: 'Playfair Display', serif !important;
+}
+
+/* Footer */
+html body .main-footer {
+    background: #ffffff !important;
+    border-top: 1px solid #eee8df !important;
+    color: #8e857c !important;
+}

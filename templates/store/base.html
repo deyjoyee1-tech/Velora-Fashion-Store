@@ -9,7 +9,7 @@
     <title>{% block title %}VÊLORA | Fashion for a brighter you{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/store-pages.css' %}">
+    <link rel="stylesheet" href="{% static 'css/store-pages.css' %}?v=4">
 
     {% block extra_css %}{% endblock %}
 
@@ -47,6 +47,436 @@
         @media (max-width: 900px) {
             .header-account-links {
                 gap: 10px;
+            }
+        }
+
+        /* =====================================
+           VÊLORA AI CHAT ASSISTANT
+        ===================================== */
+
+        #velora-ai-launcher {
+            position: fixed;
+            right: 28px;
+            bottom: 25px;
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 21px;
+            border: none;
+            border-radius: 50px;
+            background: #29231e;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(0,0,0,.22);
+            transition: .3s ease;
+            font-family: inherit;
+        }
+
+        #velora-ai-launcher:hover {
+            transform: translateY(-4px);
+            background: #92734c;
+        }
+
+        .ai-launcher-icon {
+            font-size: 23px;
+        }
+
+        .ai-launcher-text {
+            text-align: left;
+        }
+
+        .ai-launcher-text strong {
+            display: block;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .ai-launcher-text small {
+            display: block;
+            font-size: 10px;
+            opacity: .75;
+            margin-top: 3px;
+        }
+
+        #velora-ai-window {
+            position: fixed;
+            right: 28px;
+            bottom: 100px;
+            z-index: 9999;
+            width: 380px;
+            max-width: calc(100vw - 30px);
+            height: 560px;
+            max-height: calc(100vh - 125px);
+            background: #fffdf9;
+            border-radius: 19px;
+            overflow: hidden;
+            box-shadow: 0 15px 55px rgba(0,0,0,.23);
+            display: none;
+            flex-direction: column;
+            border: 1px solid #e9dfd1;
+            font-family: inherit;
+        }
+
+        #velora-ai-window.ai-open {
+            display: flex;
+            animation: aiAppear .25s ease;
+        }
+
+        @keyframes aiAppear {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-header {
+            background: #29231e;
+            color: white;
+            padding: 19px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ai-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-brand-symbol {
+            width: 42px;
+            height: 42px;
+            background: #b69a70;
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .ai-brand h3 {
+            font-size: 15px;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .ai-brand p {
+            font-size: 10px;
+            margin: 5px 0 0;
+            color: #d7c9b5;
+        }
+
+        #ai-close {
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 25px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .ai-status {
+            padding: 9px 18px;
+            background: #f5f0e8;
+            color: #77664e;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        #ai-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            background: #fffdf9;
+        }
+
+        .ai-message {
+            max-width: 86%;
+            padding: 12px 14px;
+            border-radius: 13px;
+            font-size: 13px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .ai-message.bot {
+            align-self: flex-start;
+            background: #f1ebe1;
+            color: #302920;
+            border-bottom-left-radius: 3px;
+        }
+
+        .ai-message.user {
+            align-self: flex-end;
+            background: #29231e;
+            color: white;
+            border-bottom-right-radius: 3px;
+        }
+
+        .ai-suggestions {
+            padding: 0 14px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            background: #fffdf9;
+        }
+
+        .ai-suggestions button {
+            border: 1px solid #d8c9b5;
+            background: white;
+            color: #66543c;
+            border-radius: 20px;
+            padding: 7px 11px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .ai-suggestions button:hover {
+            background: #29231e;
+            color: white;
+        }
+
+        .ai-input-area {
+            padding: 13px;
+            border-top: 1px solid #eee5da;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: white;
+        }
+
+        #ai-user-input {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #e4d9ca;
+            border-radius: 25px;
+            padding: 12px 15px;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+            background: #fffdf9;
+        }
+
+        #ai-user-input:focus {
+            border-color: #92734c;
+        }
+
+        #ai-send {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            border: none;
+            border-radius: 50%;
+            background: #92734c;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        #ai-send:hover {
+            background: #29231e;
+        }
+
+        #ai-send:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .ai-typing {
+            color: #8b7b66;
+            font-size: 12px;
+            font-style: italic;
+            padding: 5px 12px;
+        }
+
+        .ai-powered {
+            background: white;
+            text-align: center;
+            padding: 7px;
+            color: #9b8c79;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        /* =====================================
+           VÊLORA AI PRODUCT RECOMMENDATION CARDS
+        ===================================== */
+
+        .ai-product-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ai-product-card {
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid #e8ddce;
+            border-radius: 13px;
+            background: #ffffff;
+            box-shadow: 0 5px 18px rgba(45, 35, 25, .07);
+        }
+
+        .ai-product-image {
+            width: 100%;
+            height: 205px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f4eee6;
+            color: #8b7b66;
+            font-size: 12px;
+        }
+
+        .ai-product-image img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+            transition: transform .35s ease;
+        }
+
+        .ai-product-card:hover .ai-product-image img {
+            transform: scale(1.04);
+        }
+
+        .ai-product-details {
+            padding: 14px;
+        }
+
+        .ai-product-category {
+            margin: 0 0 5px;
+            color: #92734c;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+        }
+
+        .ai-product-details h4 {
+            margin: 0 0 7px;
+            color: #29231e;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.45;
+            font-weight: 600;
+        }
+
+        .ai-product-price {
+            margin: 0 0 9px;
+            color: #29231e;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .ai-product-reason {
+            margin: 0 0 12px;
+            color: #756958;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .ai-product-cart-form {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin: 0;
+        }
+
+        .ai-product-size {
+            width: 100%;
+            min-height: 39px;
+            padding: 9px 11px;
+            border: 1px solid #dfd2c1;
+            border-radius: 7px;
+            background: #fffdf9;
+            color: #40372d;
+            font: inherit;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .ai-product-size:focus {
+            border-color: #92734c;
+        }
+
+        .ai-product-add,
+        .ai-product-view {
+            width: 100%;
+            min-height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s ease;
+            box-sizing: border-box;
+        }
+
+        .ai-product-add {
+            border: 1px solid #29231e;
+            background: #29231e;
+            color: #ffffff;
+        }
+
+        .ai-product-add:hover {
+            border-color: #92734c;
+            background: #92734c;
+        }
+
+        .ai-product-view {
+            margin-top: 8px;
+            border: 1px solid #d8c9b5;
+            background: #fffdf9;
+            color: #66543c;
+        }
+
+        .ai-product-view:hover {
+            border-color: #29231e;
+            background: #f5f0e8;
+            color: #29231e;
+        }
+
+        @media (max-width: 480px) {
+            #velora-ai-launcher {
+                right: 15px;
+                bottom: 15px;
+            }
+
+            #velora-ai-window {
+                right: 10px;
+                bottom: 82px;
+                width: calc(100vw - 20px);
+                height: min(560px, calc(100dvh - 100px));
+                max-height: calc(100dvh - 100px);
+            }
+
+            .ai-product-image {
+                height: 185px;
+            }
+
+            .ai-product-details {
+                padding: 12px;
             }
         }
     </style>
@@ -90,6 +520,7 @@
                 HI, {{ user.username|upper }}
             </span>
 
+            <a href="{% url 'profile' %}">MY PROFILE</a>
             <a href="{% url 'orders' %}">MY ORDERS</a>
             <a href="{% url 'wishlist' %}">WISHLIST</a>
             <a href="{% url 'cart' %}">BAG</a>
@@ -150,6 +581,7 @@
             <h3>YOUR ACCOUNT</h3>
 
             {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}">My Profile</a>
                 <a href="{% url 'orders' %}">My Orders</a>
                 <a href="{% url 'wishlist' %}">My Wishlist</a>
                 <a href="{% url 'cart' %}">Shopping Bag</a>
@@ -167,6 +599,384 @@
     </div>
 
 </footer>
+
+<!-- =====================================
+     VÊLORA AI CHAT WIDGET
+===================================== -->
+
+<button id="velora-ai-launcher" type="button" aria-label="Open VÊLORA AI">
+    <span class="ai-launcher-icon">✦</span>
+    <span class="ai-launcher-text">
+        <strong>ASK VÊLORA AI</strong>
+        <small>Your personal style assistant</small>
+    </span>
+</button>
+
+<section id="velora-ai-window" aria-label="VÊLORA AI chat">
+
+    <div class="ai-header">
+        <div class="ai-brand">
+            <div class="ai-brand-symbol">✦</div>
+            <div>
+                <h3>VÊLORA AI</h3>
+                <p>Your Personal Style Assistant</p>
+            </div>
+        </div>
+
+        <button id="ai-close" type="button" aria-label="Close chat">×</button>
+    </div>
+
+    <div class="ai-status">
+        ✦ YOUR PERSONAL FASHION STYLIST
+    </div>
+
+    <div id="ai-messages" aria-live="polite">
+        <div class="ai-message bot">
+            Hello and welcome to VÊLORA! ✨
+
+            I'm your personal style assistant. I can help you discover outfits, choose colours, find products and create looks for every occasion.
+
+            What are we styling today?
+        </div>
+    </div>
+
+    <div class="ai-suggestions">
+        <button type="button" data-question="Suggest a beautiful outfit for a party.">
+            Party outfits
+        </button>
+
+        <button type="button" data-question="Help me find an outfit under ₹1500.">
+            Under ₹1500
+        </button>
+
+        <button type="button" data-question="Suggest a stylish everyday outfit.">
+            Everyday style
+        </button>
+
+        <button type="button" data-question="What should I wear for a wedding?">
+            Wedding looks
+        </button>
+    </div>
+
+    <form class="ai-input-area" id="ai-chat-form">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            id="ai-user-input"
+            placeholder="Ask me anything about fashion..."
+            maxlength="2000"
+            autocomplete="off"
+            required
+        >
+
+        <button id="ai-send" type="submit" aria-label="Send message">
+            ➤
+        </button>
+    </form>
+
+    <div class="ai-powered">
+        POWERED BY VÊLORA AI
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const launcher = document.getElementById("velora-ai-launcher");
+    const chatWindow = document.getElementById("velora-ai-window");
+    const closeButton = document.getElementById("ai-close");
+    const chatForm = document.getElementById("ai-chat-form");
+    const input = document.getElementById("ai-user-input");
+    const messages = document.getElementById("ai-messages");
+    const sendButton = document.getElementById("ai-send");
+
+    const csrfInput = chatForm.querySelector(
+        'input[name="csrfmiddlewaretoken"]'
+    );
+
+    function openChat() {
+        chatWindow.classList.add("ai-open");
+        launcher.style.display = "none";
+        input.focus();
+    }
+
+    function closeChat() {
+        chatWindow.classList.remove("ai-open");
+        launcher.style.display = "flex";
+    }
+
+    launcher.addEventListener("click", openChat);
+    closeButton.addEventListener("click", closeChat);
+
+    function addMessage(text, sender) {
+        const message = document.createElement("div");
+
+        message.className = "ai-message " + sender;
+        message.textContent = text;
+
+        messages.appendChild(message);
+        messages.scrollTop = messages.scrollHeight;
+
+        return message;
+    }
+
+    /* =====================================
+       DISPLAY REAL PRODUCT RECOMMENDATIONS
+    ===================================== */
+
+    function addProductCards(products) {
+
+        if (!Array.isArray(products) || products.length === 0) {
+            return;
+        }
+
+        const container = document.createElement("div");
+        container.className = "ai-product-list";
+
+        products.forEach(function (product) {
+
+            const card = document.createElement("article");
+            card.className = "ai-product-card";
+
+            // Product image
+            const imageArea = document.createElement("div");
+            imageArea.className = "ai-product-image";
+
+            if (product.image) {
+
+                const image = document.createElement("img");
+
+                image.src = product.image;
+                image.alt = product.name || "VÊLORA product";
+                image.loading = "lazy";
+
+                image.addEventListener("error", function () {
+                    image.remove();
+
+                    const unavailable = document.createElement("span");
+                    unavailable.textContent = "Image unavailable";
+
+                    imageArea.appendChild(unavailable);
+                });
+
+                imageArea.appendChild(image);
+
+            } else {
+
+                const unavailable = document.createElement("span");
+                unavailable.textContent = "Image unavailable";
+
+                imageArea.appendChild(unavailable);
+            }
+
+            card.appendChild(imageArea);
+
+            // Product information
+            const details = document.createElement("div");
+            details.className = "ai-product-details";
+
+            const category = document.createElement("p");
+            category.className = "ai-product-category";
+            category.textContent = product.category || "VÊLORA COLLECTION";
+
+            details.appendChild(category);
+
+            const name = document.createElement("h4");
+            name.textContent = product.name || "Fashion Product";
+
+            details.appendChild(name);
+
+            const price = document.createElement("p");
+            price.className = "ai-product-price";
+            price.textContent = "₹" + (product.price || "0.00");
+
+            details.appendChild(price);
+
+            // AI styling explanation
+            if (product.reason) {
+
+                const reason = document.createElement("p");
+                reason.className = "ai-product-reason";
+                reason.textContent = product.reason;
+
+                details.appendChild(reason);
+            }
+
+            // Add-to-cart form
+            const cartForm = document.createElement("form");
+
+            cartForm.className = "ai-product-cart-form";
+            cartForm.method = "POST";
+            cartForm.action = product.add_url;
+
+            // CSRF protection
+            const csrf = document.createElement("input");
+
+            csrf.type = "hidden";
+            csrf.name = "csrfmiddlewaretoken";
+            csrf.value = csrfInput.value;
+
+            cartForm.appendChild(csrf);
+
+            // Size selection
+            if (Array.isArray(product.sizes) && product.sizes.length > 0) {
+
+                const sizeSelect = document.createElement("select");
+
+                sizeSelect.name = "size";
+                sizeSelect.className = "ai-product-size";
+                sizeSelect.required = true;
+
+                const placeholder = document.createElement("option");
+
+                placeholder.value = "";
+                placeholder.textContent = "Choose your size";
+                placeholder.disabled = true;
+                placeholder.selected = true;
+
+                sizeSelect.appendChild(placeholder);
+
+                product.sizes.forEach(function (size) {
+
+                    const option = document.createElement("option");
+
+                    option.value = size;
+                    option.textContent = size;
+
+                    sizeSelect.appendChild(option);
+                });
+
+                cartForm.appendChild(sizeSelect);
+            }
+
+            // Add to cart button
+            const addButton = document.createElement("button");
+
+            addButton.type = "submit";
+            addButton.className = "ai-product-add";
+            addButton.textContent = "ADD TO CART";
+
+            cartForm.appendChild(addButton);
+            details.appendChild(cartForm);
+
+            // View product button
+            const viewLink = document.createElement("a");
+
+            viewLink.className = "ai-product-view";
+            viewLink.href = product.product_url;
+            viewLink.textContent = "VIEW PRODUCT";
+
+            details.appendChild(viewLink);
+
+            card.appendChild(details);
+            container.appendChild(card);
+        });
+
+        messages.appendChild(container);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    /* =====================================
+       SEND MESSAGE TO VÊLORA AI
+    ===================================== */
+
+    async function sendMessage(messageText) {
+
+        const message = messageText.trim();
+
+        if (!message || sendButton.disabled) {
+            return;
+        }
+
+        addMessage(message, "user");
+
+        input.value = "";
+        sendButton.disabled = true;
+
+        const typing = document.createElement("div");
+
+        typing.className = "ai-typing";
+        typing.textContent = "VÊLORA AI is styling your answer...";
+
+        messages.appendChild(typing);
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+
+            const response = await fetch("/ai/chat/", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfInput.value
+                },
+
+                credentials: "same-origin",
+
+                body: JSON.stringify({
+                    message: message
+                })
+            });
+
+            const data = await response.json();
+
+            typing.remove();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Something went wrong.");
+            }
+
+            // Display AI text response
+            addMessage(
+                data.reply || "I'm sorry, I couldn't prepare a response.",
+                "bot"
+            );
+
+            // Display real database product cards
+            addProductCards(data.products);
+
+        } catch (error) {
+
+            typing.remove();
+
+            addMessage(
+                error.message || "I'm having trouble connecting. Please try again.",
+                "bot"
+            );
+
+        } finally {
+
+            sendButton.disabled = false;
+            input.focus();
+        }
+    }
+
+    // Chat form
+    chatForm.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+        sendMessage(input.value);
+
+    });
+
+    // Suggested questions
+    document.querySelectorAll(".ai-suggestions button").forEach(
+        function (button) {
+
+            button.addEventListener("click", function () {
+
+                openChat();
+                sendMessage(button.dataset.question);
+
+            });
+
+        }
+    );
+
+});
+</script>
 
 {% block extra_js %}{% endblock %}
 

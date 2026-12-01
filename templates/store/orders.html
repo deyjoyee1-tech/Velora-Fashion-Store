@@ -5,78 +5,1441 @@
 
 {% block content %}
 
-<div class="store-heading">
+<style>
+/* =========================================
+   VÊLORA — PREMIUM MY ORDERS
+========================================= */
 
-    <span class="store-eyebrow">YOUR VÊLORA JOURNEY</span>
+.orders-page {
+    --ink: #332820;
+    --brown: #594331;
+    --gold: #987957;
+    --muted: #897b6d;
+    --line: #eae2d8;
+    --cream: #f8f5f0;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 48px 24px 90px;
+    color: var(--ink);
+}
 
-    <h1>My Orders</h1>
+.orders-page * {
+    box-sizing: border-box;
+}
 
-    <p>Keep track of your VÊLORA purchases.</p>
+.orders-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 54px 55px;
+    margin-bottom: 42px;
+    background: linear-gradient(115deg, #f4eee5, #e9dfd1);
+    border: 1px solid #e8ded1;
+}
 
-</div>
+.orders-hero::after {
+    content: "V";
+    position: absolute;
+    right: 55px;
+    top: -42px;
+    font: 190px Georgia, serif;
+    color: rgba(116, 88, 59, .07);
+    pointer-events: none;
+}
 
+.orders-eyebrow,
+.order-label,
+.order-total-label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+}
 
-{% if orders %}
+.orders-hero h1 {
+    position: relative;
+    z-index: 1;
+    font-family: Georgia, serif;
+    font-size: clamp(36px, 5vw, 49px);
+    font-weight: 400;
+    margin: 15px 0 11px;
+    color: #392c22;
+}
 
-    <table class="store-table">
+.orders-hero p {
+    position: relative;
+    z-index: 1;
+    color: #796b5e;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
 
-        <thead>
-            <tr>
-                <th>ORDER</th>
-                <th>DATE</th>
-                <th>STATUS</th>
-                <th>TOTAL</th>
-            </tr>
-        </thead>
+.orders-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 20px;
+}
 
-        <tbody>
+.orders-summary h2 {
+    font: 27px Georgia, serif;
+    font-weight: 400;
+    margin: 0;
+}
+
+.orders-count {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #806747;
+    background: #f2ece3;
+    padding: 10px 17px;
+    border-radius: 30px;
+    white-space: nowrap;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.order-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 29px;
+    box-shadow: 0 5px 22px rgba(64, 46, 29, .035);
+    transition: box-shadow .25s ease;
+}
+
+.order-card:hover {
+    box-shadow: 0 9px 28px rgba(64, 46, 29, .065);
+}
+
+.order-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+}
+
+.order-number {
+    display: inline-block;
+    margin-top: 9px;
+    color: #392c22;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-decoration: none;
+}
+
+.order-number:hover {
+    color: var(--gold);
+}
+
+.order-date {
+    color: #918477;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.order-status,
+.request-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    background: #f1eee7;
+    color: #786044;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    white-space: nowrap;
+}
+
+.order-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 8px;
+}
+
+.order-status-cancelled {
+    background: #f8eeee;
+    color: #985b55;
+}
+
+.order-items-heading {
+    font: 21px Georgia, serif;
+    font-weight: 400;
+    margin: 28px 0 12px;
+    color: #49372a;
+}
+
+.order-item {
+    display: flex;
+    gap: 20px;
+    padding: 19px 0;
+    border-bottom: 1px solid #f0ebe5;
+}
+
+.order-item-image {
+    width: 112px;
+    height: 140px;
+    flex-shrink: 0;
+    background: #f5f1eb;
+    overflow: hidden;
+}
+
+.order-item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .4s ease;
+}
+
+.order-item:hover .order-item-image img {
+    transform: scale(1.045);
+}
+
+.order-image-placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a18d77;
+    font: 34px Georgia, serif;
+}
+
+.order-item-info {
+    flex: 1;
+    min-width: 0;
+    padding-top: 4px;
+}
+
+.order-item-name {
+    font: 20px Georgia, serif;
+    color: #392c22;
+    margin: 0 0 11px;
+}
+
+.order-item-meta {
+    color: #887a6d;
+    font-size: 12px;
+    line-height: 2;
+}
+
+.order-item-price {
+    color: #49372a;
+    font-weight: 700;
+    margin-top: 9px;
+    font-size: 13px;
+}
+
+.order-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding-top: 23px;
+}
+
+.order-total-label {
+    color: #9b8b7b;
+}
+
+.order-total {
+    font: 29px Georgia, serif;
+    color: #392c22;
+    margin-top: 6px;
+}
+
+.order-details-button,
+.orders-shop-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 23px;
+    background: #49372a;
+    color: #fff !important;
+    text-decoration: none !important;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    transition: background .2s ease;
+}
+
+.order-details-button:hover,
+.orders-shop-button:hover {
+    background: #967653;
+}
+
+/* =========================================
+   DELIVERY TRACKER
+========================================= */
+
+.tracker-box {
+    margin-top: 25px;
+    padding: 24px 22px;
+    background: #faf8f5;
+    border: 1px solid #eee7de;
+}
+
+.tracker-heading {
+    font: 21px Georgia, serif;
+    font-weight: 400;
+    margin: 0 0 25px;
+    color: #49372a;
+}
+
+.progress-track {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.progress-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    min-width: 0;
+}
+
+.progress-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    height: 2px;
+    background: #dfd5c9;
+    width: 100%;
+    left: 50%;
+    top: 10px;
+    z-index: 0;
+}
+
+.progress-step.done:not(:last-child)::after {
+    background: #967653;
+}
+
+.progress-dot {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #e8e0d7;
+    border: 2px solid #d7cabc;
+    margin: 0 auto 11px;
+    position: relative;
+    z-index: 1;
+}
+
+.progress-step.done .progress-dot,
+.progress-step.active .progress-dot {
+    background: #967653;
+    border-color: #967653;
+}
+
+.progress-step.active .progress-dot {
+    box-shadow: 0 0 0 4px #eee4d8;
+}
+
+.progress-name {
+    display: block;
+    font-size: 10px;
+    color: #9a8a7b;
+    line-height: 1.5;
+    padding: 0 3px;
+}
+
+.progress-step.done .progress-name,
+.progress-step.active .progress-name {
+    color: #634a32;
+    font-weight: 700;
+}
+
+.cancelled-message {
+    padding: 21px;
+    background: #f8eeee;
+    color: #895b55;
+    font-size: 12px;
+    line-height: 1.9;
+    border: 1px solid #ead5d2;
+}
+
+.cancelled-message strong {
+    display: block;
+    font: 22px Georgia, serif;
+    margin-bottom: 5px;
+    color: #985b55;
+}
+
+/* =========================================
+   DELIVERY INFORMATION
+========================================= */
+
+.delivery-info {
+    margin-top: 17px;
+    padding: 15px 18px;
+    background: #f8f5f0;
+    border-left: 3px solid #b69a79;
+    color: #796b5e;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* =========================================
+   ORDER ACTIONS AND FORMS
+========================================= */
+
+.order-actions {
+    margin-top: 25px;
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+}
+
+.order-actions-title {
+    font: 22px Georgia, serif;
+    font-weight: 400;
+    margin: 0 0 14px;
+    color: #49372a;
+}
+
+.action-dropdown {
+    border: 1px solid #e9dfd3;
+    background: #faf8f5;
+    margin-top: 11px;
+}
+
+.action-dropdown summary {
+    padding: 16px 19px;
+    cursor: pointer;
+    color: #634a32;
+    font-size: 12px;
+    font-weight: 700;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.action-dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.action-dropdown summary::after {
+    content: "+";
+    font-size: 21px;
+    font-weight: 400;
+    color: #967653;
+}
+
+.action-dropdown[open] summary::after {
+    content: "−";
+}
+
+.action-dropdown summary:hover {
+    background: #f3ede5;
+}
+
+.dropdown-content {
+    padding: 8px 19px 21px;
+    border-top: 1px solid #eee7de;
+    background: #fff;
+}
+
+.request-form h4 {
+    font: 17px Georgia, serif;
+    color: #765b3d;
+    margin: 12px 0 16px;
+}
+
+.request-form label {
+    display: block;
+    color: #796b5e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    margin: 15px 0 8px;
+}
+
+.request-form textarea,
+.request-form select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #e2d8cc;
+    border-radius: 0;
+    background: #fff;
+    color: #49372a;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.request-form textarea:focus,
+.request-form select:focus {
+    border-color: #a78a67;
+    box-shadow: 0 0 0 3px rgba(167, 138, 103, .10);
+}
+
+.request-form textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.request-form select {
+    min-height: 47px;
+    cursor: pointer;
+}
+
+.request-submit {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 14px 23px;
+    border: 0;
+    background: #49372a;
+    color: #fff;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    transition: background .2s ease;
+}
+
+.request-submit:hover {
+    background: #967653;
+}
+
+.request-note {
+    font-size: 11px;
+    color: #8c8176;
+    line-height: 1.8;
+    margin-top: 12px;
+}
+
+/* =========================================
+   REQUEST HISTORY
+========================================= */
+
+.request-history {
+    margin-top: 26px;
+    padding: 23px;
+    background: #faf8f5;
+    border: 1px solid #eee7de;
+}
+
+.request-history > h3 {
+    font: 22px Georgia, serif;
+    font-weight: 400;
+    margin: 0 0 12px;
+    color: #49372a;
+}
+
+.request-entry {
+    padding: 20px 0;
+    border-bottom: 1px solid #eae2d8;
+    color: #796b5e;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.request-entry:last-child {
+    border-bottom: 0;
+    padding-bottom: 3px;
+}
+
+.request-entry strong {
+    color: #49372a;
+}
+
+.request-entry > p {
+    margin: 12px 0 0;
+}
+
+.request-entry .request-status {
+    margin-left: 8px;
+    padding: 6px 11px;
+    font-size: 9px;
+}
+
+.request-tracker-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 18px;
+    padding: 5px 0 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbb9a4 #eee8e0;
+}
+
+.request-tracker {
+    display: flex;
+    align-items: flex-start;
+    margin: 0 0 5px;
+    width: 100%;
+    min-width: 570px;
+}
+
+.request-track-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    min-width: 0;
+}
+
+.request-track-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: #dfd5c9;
+}
+
+.request-track-step.done:not(:last-child)::after {
+    background: #967653;
+}
+
+.request-track-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    margin: 0 auto 9px;
+    background: #e8e0d7;
+    border: 1px solid #d7cabc;
+    position: relative;
+    z-index: 1;
+}
+
+.request-track-step.done .request-track-dot,
+.request-track-step.active .request-track-dot {
+    background: #967653;
+    border-color: #967653;
+}
+
+.request-track-step.active .request-track-dot {
+    box-shadow: 0 0 0 3px #eee4d8;
+}
+
+.request-track-label {
+    display: block;
+    font-size: 10px;
+    color: #9a8a7b;
+    line-height: 1.5;
+    padding: 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.request-track-step.done .request-track-label,
+.request-track-step.active .request-track-label {
+    color: #634a32;
+    font-weight: 700;
+}
+
+.request-rejected {
+    color: #a34f49 !important;
+    font-weight: 700;
+}
+
+.request-approved {
+    color: #657c55;
+    font-weight: 700;
+}
+
+/* =========================================
+   EMPTY ORDERS
+========================================= */
+
+.orders-empty {
+    text-align: center;
+    background: #f8f5f0;
+    padding: 75px 25px;
+    border: 1px solid #eee7de;
+}
+
+.empty-icon {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 23px;
+    border: 1px solid #d9c9b5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 31px;
+    color: #947755;
+}
+
+.orders-empty h2 {
+    font: 29px Georgia, serif;
+    font-weight: 400;
+}
+
+.orders-empty p {
+    color: #897b6d;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 26px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 700px) {
+    .orders-page {
+        padding: 27px 14px 55px;
+    }
+
+    .orders-hero {
+        padding: 36px 24px;
+    }
+
+    .orders-hero::after {
+        right: 5px;
+        font-size: 130px;
+    }
+
+    .orders-summary h2 {
+        font-size: 23px;
+    }
+
+    .order-card {
+        padding: 19px 15px;
+    }
+
+    .order-card-top {
+        align-items: flex-start;
+    }
+
+    .order-item {
+        gap: 13px;
+    }
+
+    .order-item-image {
+        width: 88px;
+        height: 112px;
+    }
+
+    .order-item-name {
+        font-size: 17px;
+    }
+
+    .order-card-bottom {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .order-details-button {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .tracker-box {
+        padding: 19px 9px;
+    }
+
+    .tracker-heading {
+        padding-left: 8px;
+    }
+
+    .progress-name {
+        font-size: 9px;
+        padding: 0 2px;
+    }
+
+    .request-history {
+        padding: 17px 13px;
+    }
+
+    .request-entry .request-status {
+        margin: 7px 0 0;
+    }
+
+    .request-track-label {
+        font-size: 9px;
+    }
+
+    .dropdown-content {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .request-submit {
+        width: 100%;
+    }
+}
+
+@media (max-width: 390px) {
+    .orders-hero h1 {
+        font-size: 34px;
+    }
+
+    .order-item-image {
+        width: 76px;
+        height: 100px;
+    }
+
+    .progress-name {
+        font-size: 8px;
+    }
+
+    .orders-count {
+        padding: 8px 10px;
+        font-size: 9px;
+    }
+}
+</style>
+
+<div class="orders-page">
+
+    <section class="orders-hero">
+        <span class="orders-eyebrow">YOUR VÊLORA JOURNEY</span>
+        <h1>My Orders</h1>
+        <p>Every purchase tells a story. Keep track of your favourite VÊLORA pieces.</p>
+    </section>
+
+    {% if orders %}
+
+        <div class="orders-summary">
+            <h2>Your Purchases</h2>
+            <span class="orders-count">
+                {{ orders|length }} ORDER{{ orders|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="orders-list">
 
             {% for order in orders %}
 
-                <tr>
+                <article class="order-card">
 
-                    <td>
-                        <a href="{% url 'order_success' order.id %}">
-                            {{ order.order_number }}
-                        </a>
-                    </td>
+                    <div class="order-card-top">
+                        <div>
+                            <div class="order-label">ORDER NUMBER</div>
 
-                    <td>
-                        {{ order.created_at|date:'d M Y' }}
-                    </td>
+                            <a class="order-number" href="{% url 'order_success' order.id %}">
+                                {{ order.order_number }}
+                            </a>
 
-                    <td>
-                        <span class="status-pill">
+                            <div class="order-date">
+                                Placed on {{ order.created_at|date:'d F Y' }}
+                            </div>
+                        </div>
+
+                        <span class="order-status {% if order.status == 'CANCELLED' %}order-status-cancelled{% endif %}">
                             {{ order.get_status_display }}
                         </span>
-                    </td>
+                    </div>
 
-                    <td>
-                        <strong>₹{{ order.total }}</strong>
-                    </td>
+                    <!-- ORDER TRACKING -->
 
-                </tr>
+                    <div class="tracker-box">
+                        <h3 class="tracker-heading">Order Tracking</h3>
+
+                        {% if order.status == 'CANCELLED' %}
+
+                            <div class="cancelled-message">
+                                <strong>Order Cancelled</strong>
+                                This order has been cancelled successfully. It will no longer be processed or shipped.
+                            </div>
+
+                        {% else %}
+
+                            <div class="progress-track">
+
+                                <div class="progress-step done">
+                                    <div class="progress-dot"></div>
+                                    <span class="progress-name">Order Placed</span>
+                                </div>
+
+                                <div class="progress-step
+                                    {% if order.status == 'PROCESSING' %}active{% elif order.status == 'SHIPPED' or order.status == 'DELIVERED' %}done{% endif %}">
+                                    <div class="progress-dot"></div>
+                                    <span class="progress-name">Processing</span>
+                                </div>
+
+                                <div class="progress-step
+                                    {% if order.status == 'SHIPPED' %}active{% elif order.status == 'DELIVERED' %}done{% endif %}">
+                                    <div class="progress-dot"></div>
+                                    <span class="progress-name">Shipped</span>
+                                </div>
+
+                                <div class="progress-step
+                                    {% if order.status == 'DELIVERED' %}active done{% endif %}">
+                                    <div class="progress-dot"></div>
+                                    <span class="progress-name">Delivered</span>
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+                    </div>
+
+                    <!-- ORDER ITEMS -->
+
+                    <h3 class="order-items-heading">Your Items</h3>
+
+                    {% for item in order.items.all %}
+
+                        <div class="order-item">
+
+                            <div class="order-item-image">
+                                {% if item.product.display_image %}
+                                    <img src="{{ item.product.display_image }}" alt="{{ item.product_name }}">
+                                {% else %}
+                                    <div class="order-image-placeholder">V</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="order-item-info">
+
+                                <h4 class="order-item-name">
+                                    {{ item.product_name }}
+                                </h4>
+
+                                <div class="order-item-meta">
+                                    {% if item.size %}
+                                        Size: {{ item.size }}<br>
+                                    {% endif %}
+
+                                    Quantity: {{ item.quantity }}<br>
+                                    Unit price: ₹{{ item.unit_price }}
+                                </div>
+
+                                <div class="order-item-price">
+                                    Item total: ₹{{ item.line_total }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="request-note">
+                            Product details are not available for this order.
+                        </p>
+
+                    {% endfor %}
+
+                    <!-- ORDER TOTAL -->
+
+                    <div class="order-card-bottom">
+
+                        <div>
+                            <div class="order-total-label">Order Total</div>
+                            <div class="order-total">₹{{ order.total }}</div>
+                        </div>
+
+                        <a class="order-details-button" href="{% url 'order_success' order.id %}">
+                            VIEW ORDER DETAILS →
+                        </a>
+
+                    </div>
+
+                    <!-- DELIVERY INFORMATION -->
+
+                    {% if order.delivered_at and order.status == 'DELIVERED' %}
+
+                        <div class="delivery-info">
+                            Delivered on {{ order.delivered_at|date:'d F Y' }}.
+
+                            {% if order.is_return_exchange_eligible %}
+                                You have {{ order.days_left_for_return }} day(s) left to request a return or exchange.
+                            {% else %}
+                                The 14-day return/exchange period has ended.
+                            {% endif %}
+                        </div>
+
+                    {% elif order.status == 'DELIVERED' %}
+
+                        <div class="delivery-info">
+                            Delivery date has not been recorded yet. Please contact the store administrator.
+                        </div>
+
+                    {% endif %}
+
+                    <!-- CANCELLATION REQUEST -->
+
+                    {% if order.can_request_cancellation and order.status != 'CANCELLED' %}
+
+                        <div class="order-actions">
+
+                            <h3 class="order-actions-title">Order Actions</h3>
+
+                            <details class="action-dropdown">
+
+                                <summary>Cancel this order</summary>
+
+                                <div class="dropdown-content">
+
+                                    <form class="request-form"
+                                          method="POST"
+                                          action="{% url 'submit_order_request' order.id %}">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden" name="request_type" value="CANCEL">
+
+                                        <h4>Cancellation Request</h4>
+
+                                        <label for="cancel-reason-{{ order.id }}">
+                                            Reason for cancellation *
+                                        </label>
+
+                                        <textarea
+                                            id="cancel-reason-{{ order.id }}"
+                                            name="reason"
+                                            required
+                                            maxlength="1000"
+                                            placeholder="Tell us why you want to cancel this order."></textarea>
+
+                                        <button class="request-submit" type="submit">
+                                            SUBMIT CANCELLATION REQUEST
+                                        </button>
+
+                                        <p class="request-note">
+                                            Your request will be sent to the VÊLORA admin for review.
+                                        </p>
+
+                                    </form>
+
+                                </div>
+
+                            </details>
+
+                        </div>
+
+                    {% endif %}
+
+                    <!-- RETURN AND EXCHANGE -->
+
+                    {% if order.is_return_exchange_eligible and order.status == 'DELIVERED' %}
+
+                        <div class="order-actions">
+
+                            <h3 class="order-actions-title">Returns & Exchanges</h3>
+
+                            <p class="request-note">
+                                Available within 14 days of delivery. Each request is reviewed by our admin team.
+                            </p>
+
+                            {% for item in order.items.all %}
+
+                                <!-- RETURN -->
+
+                                <details class="action-dropdown">
+
+                                    <summary>
+                                        Return — {{ item.product_name }}
+                                    </summary>
+
+                                    <div class="dropdown-content">
+
+                                        <form class="request-form"
+                                              method="POST"
+                                              action="{% url 'submit_order_request' order.id %}">
+
+                                            {% csrf_token %}
+
+                                            <input type="hidden" name="request_type" value="RETURN">
+                                            <input type="hidden" name="order_item_id" value="{{ item.id }}">
+
+                                            <label for="return-reason-{{ item.id }}">
+                                                Reason for return *
+                                            </label>
+
+                                            <textarea
+                                                id="return-reason-{{ item.id }}"
+                                                name="reason"
+                                                required
+                                                maxlength="1000"
+                                                placeholder="Explain why you want to return this item."></textarea>
+
+                                            <button class="request-submit" type="submit">
+                                                REQUEST RETURN
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </details>
+
+                                <!-- EXCHANGE -->
+
+                                {% if item.product.size_options %}
+
+                                    <details class="action-dropdown">
+
+                                        <summary>
+                                            Exchange size — {{ item.product_name }}
+                                        </summary>
+
+                                        <div class="dropdown-content">
+
+                                            <form class="request-form"
+                                                  method="POST"
+                                                  action="{% url 'submit_order_request' order.id %}">
+
+                                                {% csrf_token %}
+
+                                                <input type="hidden" name="request_type" value="EXCHANGE">
+                                                <input type="hidden" name="order_item_id" value="{{ item.id }}">
+
+                                                <label for="exchange-size-{{ item.id }}">
+                                                    Choose replacement size *
+                                                </label>
+
+                                                <select
+                                                    id="exchange-size-{{ item.id }}"
+                                                    name="requested_size"
+                                                    required>
+
+                                                    <option value="">Select a size</option>
+
+                                                    {% for size in item.product.size_options %}
+
+                                                        {% if size != item.size %}
+                                                            <option value="{{ size }}">{{ size }}</option>
+                                                        {% endif %}
+
+                                                    {% endfor %}
+
+                                                </select>
+
+                                                <label for="exchange-reason-{{ item.id }}">
+                                                    Reason for exchange *
+                                                </label>
+
+                                                <textarea
+                                                    id="exchange-reason-{{ item.id }}"
+                                                    name="reason"
+                                                    required
+                                                    maxlength="1000"
+                                                    placeholder="Explain why you want a different size."></textarea>
+
+                                                <button class="request-submit" type="submit">
+                                                    REQUEST EXCHANGE
+                                                </button>
+
+                                                <p class="request-note">
+                                                    Your requested size will be checked by the admin before approval.
+                                                </p>
+
+                                            </form>
+
+                                        </div>
+
+                                    </details>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                    <!-- REQUEST HISTORY -->
+
+                    {% with order_requests=order.requests.all %}
+
+                        {% if order_requests %}
+
+                            <div class="request-history">
+
+                                <h3>My Request Trackers</h3>
+
+                                {% for order_request in order.display_requests %}
+
+                                    <div class="request-entry">
+
+                                        <strong>
+                                            {{ order_request.get_request_type_display }}
+                                        </strong>
+
+                                        {% if order_request.order_item %}
+                                            — {{ order_request.order_item.product_name }}
+                                        {% endif %}
+
+                                        <span class="request-status">
+                                            {{ order_request.get_status_display }}
+                                        </span>
+
+                                        <br>
+
+                                        Submitted {{ order_request.created_at|date:'d M Y' }}
+
+                                        {% if order_request.requested_size %}
+                                            <br>
+                                            Requested size: {{ order_request.requested_size }}
+                                        {% endif %}
+
+                                        <p>
+                                            <strong>Current progress:</strong>
+                                            {{ order_request.get_tracking_status_display }}
+                                        </p>
+
+                                        {% if order_request.tracking_status == 'REJECTED' %}
+
+                                            <p class="request-rejected">
+                                                Your request was not approved.
+                                            </p>
+
+                                        {% else %}
+
+                                            <div class="request-tracker-wrap">
+
+                                                <div class="request-tracker">
+
+                                                    <!-- CANCELLATION TRACKER -->
+
+                                                    {% if order_request.request_type == 'CANCEL' %}
+
+                                                        <div class="request-track-step done">
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Submitted</span>
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'UNDER_REVIEW' or order_request.tracking_status == 'CANCEL_APPROVED' or order_request.tracking_status == 'CANCELLATION_PROCESSING' or order_request.tracking_status == 'CANCELLATION_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'UNDER_REVIEW' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Admin Review</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'CANCEL_APPROVED' or order_request.tracking_status == 'CANCELLATION_PROCESSING' or order_request.tracking_status == 'CANCELLATION_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'CANCEL_APPROVED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Approved</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'CANCELLATION_PROCESSING' or order_request.tracking_status == 'CANCELLATION_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'CANCELLATION_PROCESSING' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Processing</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'CANCELLATION_COMPLETED' %}done active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Cancelled</span>
+
+                                                        </div>
+
+                                                    <!-- RETURN TRACKER -->
+
+                                                    {% elif order_request.request_type == 'RETURN' %}
+
+                                                        <div class="request-track-step done">
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Submitted</span>
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'UNDER_REVIEW' or order_request.tracking_status == 'RETURN_APPROVED' or order_request.tracking_status == 'PICKUP_SCHEDULED' or order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REFUND_PROCESSING' or order_request.tracking_status == 'REFUNDED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'UNDER_REVIEW' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Admin Review</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'RETURN_APPROVED' or order_request.tracking_status == 'PICKUP_SCHEDULED' or order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REFUND_PROCESSING' or order_request.tracking_status == 'REFUNDED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'RETURN_APPROVED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Approved</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'PICKUP_SCHEDULED' or order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REFUND_PROCESSING' or order_request.tracking_status == 'REFUNDED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'PICKUP_SCHEDULED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Pickup</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REFUND_PROCESSING' or order_request.tracking_status == 'REFUNDED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'ITEM_RECEIVED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Item Received</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'REFUND_PROCESSING' or order_request.tracking_status == 'REFUNDED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'REFUND_PROCESSING' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Refund Processing</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'REFUNDED' %}done active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Refunded</span>
+
+                                                        </div>
+
+                                                    <!-- EXCHANGE TRACKER -->
+
+                                                    {% elif order_request.request_type == 'EXCHANGE' %}
+
+                                                        <div class="request-track-step done">
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Submitted</span>
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'UNDER_REVIEW' or order_request.tracking_status == 'EXCHANGE_APPROVED' or order_request.tracking_status == 'PICKUP_SCHEDULED' or order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REPLACEMENT_SHIPPED' or order_request.tracking_status == 'EXCHANGE_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'UNDER_REVIEW' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Admin Review</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'EXCHANGE_APPROVED' or order_request.tracking_status == 'PICKUP_SCHEDULED' or order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REPLACEMENT_SHIPPED' or order_request.tracking_status == 'EXCHANGE_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'EXCHANGE_APPROVED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Approved</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'PICKUP_SCHEDULED' or order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REPLACEMENT_SHIPPED' or order_request.tracking_status == 'EXCHANGE_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'PICKUP_SCHEDULED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Pickup</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'ITEM_RECEIVED' or order_request.tracking_status == 'REPLACEMENT_SHIPPED' or order_request.tracking_status == 'EXCHANGE_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'ITEM_RECEIVED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Item Received</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'REPLACEMENT_SHIPPED' or order_request.tracking_status == 'EXCHANGE_COMPLETED' %}done{% endif %}
+                                                            {% if order_request.tracking_status == 'REPLACEMENT_SHIPPED' %}active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Replacement Shipped</span>
+
+                                                        </div>
+
+                                                        <div class="request-track-step
+                                                            {% if order_request.tracking_status == 'EXCHANGE_COMPLETED' %}done active{% endif %}">
+
+                                                            <div class="request-track-dot"></div>
+                                                            <span class="request-track-label">Completed</span>
+
+                                                        </div>
+
+                                                    {% endif %}
+
+                                                </div>
+
+                                            </div>
+
+                                        {% endif %}
+
+                                        {% if order_request.admin_response %}
+
+                                            <p>
+                                                <strong>Admin response:</strong>
+                                                {{ order_request.admin_response }}
+                                            </p>
+
+                                        {% elif order_request.status == 'PENDING' %}
+
+                                            <p class="request-note">
+                                                Your request is waiting for admin review.
+                                            </p>
+
+                                        {% endif %}
+
+                                        {% if order_request.request_type == 'CANCEL' and order_request.tracking_status == 'CANCEL_APPROVED' or order_request.request_type == 'CANCEL' and order_request.tracking_status == 'CANCELLATION_PROCESSING' or order_request.request_type == 'CANCEL' and order_request.tracking_status == 'CANCELLATION_COMPLETED' %}
+
+                                            <p class="request-approved">
+                                                Your cancellation has been approved. Your order will no longer be processed.
+                                            </p>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                </article>
 
             {% endfor %}
 
-        </tbody>
+        </div>
 
-    </table>
+    {% else %}
 
-{% else %}
+        <div class="orders-empty">
 
-    <div class="store-empty">
+            <div class="empty-icon">♡</div>
 
-        <h2>You haven't placed an order yet.</h2>
+            <h2>Your story starts here.</h2>
 
-        <p>Your next favourite piece might be waiting for you.</p>
+            <p>
+                You haven't placed an order yet.
+                Discover something beautiful from VÊLORA.
+            </p>
 
-        <a class="store-button" href="{% url 'shop' %}">
-            START EXPLORING
-        </a>
+            <a class="orders-shop-button" href="{% url 'shop' %}">
+                EXPLORE THE COLLECTION →
+            </a>
 
-    </div>
+        </div>
 
-{% endif %}
+    {% endif %}
+
+</div>
 
 {% endblock %}

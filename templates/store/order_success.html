@@ -5,61 +5,414 @@
 
 {% block content %}
 
-<div class="store-empty">
+<style>
+.order-success-page {
+    max-width: 900px;
+    margin: 45px auto;
+    padding: 35px 25px;
+    color: #423c32;
+}
 
-    <span class="store-eyebrow">
-        THANK YOU FOR CHOOSING VÊLORA
-    </span>
+.success-hero {
+    text-align: center;
+    padding: 35px 20px 45px;
+    background: linear-gradient(145deg, #faf7f0, #f0e9dc);
+    border-radius: 22px;
+    overflow: hidden;
+}
 
-    <h1>Your order has been placed.</h1>
+.success-sticker {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 25px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: sticker-pop .75s cubic-bezier(.2, 1.5, .5, 1) both;
+}
 
-    <p>
-        Your order has been successfully received.
-        Thank you for shopping with us!
-    </p>
+.success-circle {
+    width: 112px;
+    height: 112px;
+    border: 5px solid #c6a56b;
+    background: #fffdf8;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 9px 25px #9c835033;
+    position: relative;
+}
 
-    <p>
-        Order number:
-        <strong>{{ order.order_number }}</strong>
-    </p>
+.success-tick {
+    width: 32px;
+    height: 58px;
+    border-right: 7px solid #71866a;
+    border-bottom: 7px solid #71866a;
+    transform: rotate(45deg) scale(0);
+    margin-top: -13px;
+    animation: tick-draw .5s ease-out .65s forwards;
+}
 
-    <p>
-        Order date:
-        {{ order.created_at|date:"d M Y, h:i A" }}
-    </p>
+.success-ribbon {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #71866a;
+    color: white;
+    padding: 8px 19px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    border-radius: 3px;
+    box-shadow: 0 4px 10px #00000018;
+    animation: ribbon-appear .5s ease-out 1s both;
+}
 
-    <p>
-        Total:
-        <strong>₹{{ order.total }}</strong>
-    </p>
+.success-sparkle {
+    position: absolute;
+    color: #b99a61;
+    font-size: 23px;
+    animation: sparkle 1.5s ease-in-out infinite alternate;
+}
 
-    <p>
-        Payment:
-        {{ order.get_payment_method_display }}
-        — {{ order.payment_status }}
-    </p>
+.sparkle-one { top: 2px; right: 4px; }
+.sparkle-two { top: 42px; left: 0; animation-delay: .3s; }
+.sparkle-three { bottom: 35px; right: 0; animation-delay: .6s; }
+.sparkle-four { top: 15px; left: 20px; animation-delay: .8s; }
 
-    <hr>
+.success-title {
+    font-family: Georgia, serif;
+    font-size: clamp(30px, 5vw, 43px);
+    color: #62513c;
+    margin: 12px 0;
+    animation: fade-up .7s ease 1.1s both;
+}
 
-    <h3>Delivery Details</h3>
+.success-subtitle {
+    color: #817666;
+    font-size: 15px;
+    line-height: 1.7;
+    animation: fade-up .7s ease 1.3s both;
+}
 
-    <p>{{ order.full_name }}</p>
+.success-label {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 9px 17px;
+    background: #e4eadf;
+    color: #526b4d;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    animation: fade-up .7s ease 1.5s both;
+}
 
-    <p>{{ order.address }}</p>
+.success-details {
+    background: #fff;
+    border: 1px solid #e9e2d6;
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 25px;
+}
 
-    <p>
-        {{ order.city }}, {{ order.state }} - {{ order.postal_code }}
-    </p>
+.success-details h2,
+.success-details h3 {
+    font-family: Georgia, serif;
+    color: #68543c;
+}
 
-    <p>Phone: {{ order.phone }}</p>
+.order-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee8df;
+}
 
-    <div class="store-actions">
+.order-meta p,
+.delivery-info p {
+    margin: 7px 0;
+    color: #71685c;
+    line-height: 1.7;
+}
 
-        <a class="store-button" href="{% url 'orders' %}">
-            VIEW MY ORDERS
+.order-meta strong {
+    color: #49372a;
+}
+
+.order-status-box {
+    margin-top: 18px;
+    padding: 13px 16px;
+    background: #f8f5f0;
+    border-left: 3px solid #967653;
+    color: #68543c;
+    font-size: 13px;
+}
+
+.order-item {
+    padding: 17px 0;
+    border-bottom: 1px solid #eee8df;
+}
+
+.order-item h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.order-item p {
+    color: #71685c;
+    font-size: 13px;
+    margin: 7px 0;
+}
+
+.order-total {
+    text-align: right;
+    font-size: 20px;
+    font-weight: 700;
+    color: #68543c;
+    margin-top: 20px;
+}
+
+.delivery-info {
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid #eee8df;
+}
+
+.success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 13px;
+    margin-top: 28px;
+}
+
+.success-actions a {
+    display: inline-block;
+    padding: 14px 24px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: .25s ease;
+}
+
+.success-primary {
+    background: #786448;
+    color: white !important;
+}
+
+.success-secondary {
+    background: #f1ece3;
+    color: #67543d !important;
+}
+
+.success-actions a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px #00000015;
+}
+
+@keyframes sticker-pop {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    75% { transform: scale(1.12) rotate(5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes tick-draw {
+    to { transform: rotate(45deg) scale(1); }
+}
+
+@keyframes ribbon-appear {
+    from { opacity: 0; transform: translate(-50%, 15px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes sparkle {
+    from { opacity: .35; transform: scale(.7) rotate(0); }
+    to { opacity: 1; transform: scale(1.2) rotate(25deg); }
+}
+
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+    .order-success-page {
+        padding: 20px 12px;
+    }
+
+    .success-details {
+        padding: 20px 16px;
+    }
+
+    .order-meta {
+        gap: 8px;
+        flex-direction: column;
+    }
+
+    .success-actions a {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .success-sticker,
+    .success-tick,
+    .success-ribbon,
+    .success-sparkle,
+    .success-title,
+    .success-subtitle,
+    .success-label {
+        animation: none !important;
+    }
+
+    .success-tick {
+        transform: rotate(45deg) scale(1);
+    }
+
+    .success-title,
+    .success-subtitle,
+    .success-label {
+        opacity: 1;
+    }
+}
+</style>
+
+<div class="order-success-page">
+
+    <section class="success-hero">
+
+        <div class="success-sticker">
+
+            <span class="success-sparkle sparkle-one">✦</span>
+            <span class="success-sparkle sparkle-two">✧</span>
+            <span class="success-sparkle sparkle-three">✦</span>
+            <span class="success-sparkle sparkle-four">·</span>
+
+            <div class="success-circle">
+                <div class="success-tick"></div>
+            </div>
+
+            <div class="success-ribbon">VÊLORA</div>
+
+        </div>
+
+        <div class="success-title">Order Confirmed!</div>
+
+        <p class="success-subtitle">
+            Thank you for choosing VÊLORA.<br>
+            Your style journey starts here.
+        </p>
+
+        <span class="success-label">
+            ✓ &nbsp; ORDER SUCCESSFULLY PLACED
+        </span>
+
+    </section>
+
+    <section class="success-details">
+
+        <h2>Your Order Details</h2>
+
+        <div class="order-meta">
+
+            <p>
+                <strong>Order Number</strong><br>
+                {{ order.order_number }}
+            </p>
+
+            <p>
+                <strong>Order Date</strong><br>
+                {{ order.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+        </div>
+
+        <div class="order-status-box">
+            <strong>Current Order Status:</strong>
+            {{ order.get_status_display }}
+        </div>
+
+        <h2>Items in Your Order</h2>
+
+        {% for item in order.items.all %}
+
+            <div class="order-item">
+
+                <h3>{{ item.product_name }}</h3>
+
+                {% if item.size %}
+                    <p>
+                        Selected Size:
+                        <strong>{{ item.size }}</strong>
+                    </p>
+                {% endif %}
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                <p>
+                    Price per item:
+                    &#8377;{{ item.unit_price }}
+                </p>
+
+                <p>
+                    Subtotal:
+                    <strong>&#8377;{{ item.line_total }}</strong>
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p>No item details available.</p>
+
+        {% endfor %}
+
+        <div class="order-total">
+            Total: &#8377;{{ order.total }}
+        </div>
+
+        <div class="delivery-info">
+
+            <h3>Payment Information</h3>
+
+            <p>
+                {{ order.get_payment_method_display }}
+                — {{ order.payment_status }}
+            </p>
+
+            <h3>Delivery Details</h3>
+
+            <p><strong>{{ order.full_name }}</strong></p>
+            <p>{{ order.address }}</p>
+
+            <p>
+                {{ order.city }}, {{ order.state }} -
+                {{ order.postal_code }}
+            </p>
+
+            <p>Phone: {{ order.phone }}</p>
+
+        </div>
+
+    </section>
+
+    <div class="success-actions">
+
+        <a class="success-primary" href="{% url 'orders' %}">
+            TRACK MY ORDER
         </a>
 
-        <a class="store-button" href="{% url 'shop' %}">
+        <a class="success-secondary" href="{% url 'shop' %}">
             CONTINUE SHOPPING
         </a>
 

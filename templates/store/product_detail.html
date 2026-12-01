@@ -17,7 +17,6 @@
 
     </div>
 
-
     <div class="product-detail-copy">
 
         <span class="store-eyebrow">
@@ -34,7 +33,6 @@
             {{ product.description|default:'A thoughtfully selected VÊLORA piece, designed to bring effortless style to your wardrobe.' }}
         </p>
 
-
         <p>
             {% if product.stock > 0 %}
                 <span class="status-pill">
@@ -47,12 +45,46 @@
             {% endif %}
         </p>
 
-
         {% if user.is_authenticated %}
 
             <form method="post" action="{% url 'cart_add' product.id %}">
 
                 {% csrf_token %}
+
+                {% if product.size_options %}
+
+                    <fieldset class="velora-size-selector">
+
+                        <legend>SELECT YOUR SIZE</legend>
+
+                        <div class="velora-size-options">
+
+                            {% for size in product.size_options %}
+
+                                <label class="velora-size-option">
+
+                                    <input
+                                        type="radio"
+                                        name="size"
+                                        value="{{ size }}"
+                                        required
+                                    >
+
+                                    <span>{{ size }}</span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <small class="velora-size-help">
+                            Please select a size before adding to your bag.
+                        </small>
+
+                    </fieldset>
+
+                {% endif %}
 
                 <button
                     class="store-button"
@@ -63,7 +95,6 @@
                 </button>
 
             </form>
-
 
             <form
                 method="post"
@@ -96,13 +127,10 @@
 
         {% endif %}
 
-
         <p style="margin-top:25px">
-
             <a href="{% url 'shop' %}?category={{ product.category.slug }}">
                 ← BACK TO COLLECTION
             </a>
-
         </p>
 
     </div>
@@ -119,7 +147,6 @@
         <h1>More to Discover</h1>
 
     </div>
-
 
     <div class="store-grid">
 
@@ -141,7 +168,6 @@
 
                 </a>
 
-
                 <div class="store-card-body">
 
                     <h3>
@@ -161,5 +187,73 @@
     </div>
 
 {% endif %}
+
+
+<style>
+.velora-size-selector {
+    border: 0;
+    padding: 0;
+    margin: 25px 0;
+}
+
+.velora-size-selector legend {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+}
+
+.velora-size-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.velora-size-option {
+    cursor: pointer;
+}
+
+.velora-size-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.velora-size-option span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d8d0c5;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.velora-size-option input:checked + span {
+    background: #29251f;
+    border-color: #29251f;
+    color: #fff;
+}
+
+.velora-size-option input:focus-visible + span {
+    outline: 2px solid #9a805d;
+    outline-offset: 3px;
+}
+
+.velora-size-option span:hover {
+    border-color: #29251f;
+}
+
+.velora-size-help {
+    display: block;
+    margin-top: 12px;
+    color: #777;
+    font-size: 11px;
+}
+</style>
 
 {% endblock %}

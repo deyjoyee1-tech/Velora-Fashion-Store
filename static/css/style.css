@@ -185,6 +185,7 @@ nav a:hover,
     height: 190px;
     max-width: 100%;
     object-fit: cover;
+
     border-radius: 50%;
     transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
@@ -7165,4 +7166,129 @@ body > footer a:hover {
     .velora-db-image {
         height: 260px;
     }
+}
+/* VÊLORA WISHLIST HEART */
+
+.store-card-image {
+    position: relative;
+}
+
+.store-card-image-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.velora-heart-form {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    z-index: 5;
+    margin: 0;
+}
+
+.velora-heart-button {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    color: #333;
+    font-size: 26px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    transition: all 0.25s ease;
+}
+
+.velora-heart-button:hover {
+    transform: scale(1.12);
+    color: #a47755;
+}
+
+.velora-heart-button.is-wishlisted {
+    color: #c03952;
+}
+
+.velora-heart-button:focus-visible {
+    outline: 2px solid #a47755;
+    outline-offset: 3px;
+}
+/* =================================
+   VÊLORA PRODUCT IMAGE DESIGN
+================================= */
+
+.store-card-image {
+    position: relative !important;
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: #f8f6f2;
+}
+
+.store-card-image-link {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
+.store-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    display: block;
+}
+
+/* =================================
+   WISHLIST HEART BUTTON
+================================= */
+
+.velora-heart-form {
+    position: absolute !important;
+    top: 14px !important;
+    right: 14px !important;
+    z-index: 20 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.velora-heart-button {
+    all: unset;
+    box-sizing: border-box;
+    width: 43px !important;
+    height: 43px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    color: #333333 !important;
+    font-size: 25px !important;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.13);
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.velora-heart-button:hover {
+    transform: scale(1.12);
+    color: #c03952 !important;
+}
+
+.velora-heart-button.is-wishlisted {
+    color: #d63355 !important;
 }

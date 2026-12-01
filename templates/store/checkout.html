@@ -116,15 +116,27 @@
 
         {% for item in items %}
 
-            <p>
-                {{ item.product.name }} × {{ item.quantity }}
+            <div class="checkout-item">
 
-                <strong>₹{{ item.line_total }}</strong>
-            </p>
+                <p>
+                    <strong>{{ item.product.name }}</strong>
+                </p>
+
+                {% if item.size %}
+                    <p>Size: {{ item.size }}</p>
+                {% endif %}
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                <p>
+                    <strong>₹{{ item.line_total }}</strong>
+                </p>
+
+                <hr>
+
+            </div>
 
         {% endfor %}
-
-        <hr>
 
         <p>Subtotal: ₹{{ subtotal }}</p>
 

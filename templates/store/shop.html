@@ -5,6 +5,221 @@
 
 {% block content %}
 
+<style>
+/* FILTER TOOLBAR */
+.velora-filter-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.velora-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: 1px solid #594331;
+    background: #fff;
+    color: #594331;
+    cursor: pointer;
+    font-size: 13px;
+    letter-spacing: 1px;
+    transition: 0.3s ease;
+}
+
+.velora-filter-trigger:hover {
+    background: #594331;
+    color: #fff;
+}
+
+.velora-filter-icon {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 19px;
+}
+
+.velora-filter-icon span {
+    display: block;
+    height: 2px;
+    background: currentColor;
+    width: 100%;
+}
+
+.velora-filter-icon span:nth-child(2) {
+    width: 70%;
+}
+
+.velora-filter-icon span:nth-child(3) {
+    width: 45%;
+}
+
+.velora-result-count {
+    color: #897b6d;
+    font-size: 13px;
+}
+
+/* FILTER OVERLAY */
+.velora-filter-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 20, 16, 0.48);
+    z-index: 9998;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s ease;
+}
+
+.velora-filter-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* SLIDE OUT FILTER PANEL */
+.velora-filter-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(420px, 92%);
+    height: 100%;
+    background: #fbf8f2;
+    z-index: 9999;
+    padding: 25px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    box-sizing: border-box;
+}
+
+.velora-filter-drawer.is-open {
+    transform: translateX(0);
+}
+
+.velora-filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ded5c9;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+}
+
+.velora-filter-header h2 {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: normal;
+    color: #332820;
+    margin: 0;
+}
+
+.velora-filter-close {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+    color: #594331;
+}
+
+.velora-filter-group {
+    padding: 18px 0;
+    border-bottom: 1px solid #e4ddd3;
+}
+
+.velora-filter-group h3 {
+    font-size: 13px;
+    letter-spacing: 1.3px;
+    color: #594331;
+    margin: 0 0 15px;
+    text-transform: uppercase;
+}
+
+.velora-filter-group input,
+.velora-filter-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d8cec1;
+    background: #fff;
+    color: #332820;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.velora-price-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.velora-filter-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    color: #594331;
+    font-size: 14px;
+}
+
+.velora-filter-option input {
+    width: auto;
+    margin: 0;
+    accent-color: #594331;
+}
+
+.velora-filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.velora-apply-button,
+.velora-clear-button {
+    flex: 1;
+    text-align: center;
+    padding: 14px 10px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.velora-apply-button {
+    border: 1px solid #594331;
+    background: #594331;
+    color: white;
+}
+
+.velora-apply-button:hover {
+    background: #332820;
+}
+
+.velora-clear-button {
+    border: 1px solid #594331;
+    background: transparent;
+    color: #594331;
+}
+
+.velora-clear-button:hover {
+    background: #eee6dc;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .velora-filter-toolbar {
+        align-items: flex-start;
+    }
+
+    .velora-filter-drawer {
+        padding: 20px;
+    }
+}
+</style>
+
+
+<!-- SHOP HEADING -->
 <div class="store-heading">
 
     <span class="store-eyebrow">THE VÊLORA COLLECTION</span>
@@ -22,48 +237,257 @@
 </div>
 
 
-<form class="store-filter" method="get" action="{% url 'shop' %}">
+<!-- FILTER TOOLBAR -->
+<div class="velora-filter-toolbar">
 
-    <select name="category">
-
-        <option value="all" {% if category == 'all' %}selected{% endif %}>
-            All Collections
-        </option>
-
-        {% for item in categories %}
-
-            <option value="{{ item.slug }}"
-                {% if category == item.slug %}selected{% endif %}>
-                {{ item.name }}
-            </option>
-
-        {% endfor %}
-
-    </select>
-
-    <input
-        type="search"
-        name="search"
-        value="{{ search }}"
-        placeholder="Search products..."
+    <button
+        type="button"
+        class="velora-filter-trigger"
+        id="velora-filter-open"
+        aria-expanded="false"
+        aria-controls="velora-filter-drawer"
     >
+        <span class="velora-filter-icon" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+        </span>
 
-    <button class="store-button" type="submit">
         FILTER
     </button>
 
-</form>
+    <span class="velora-result-count">
+        {{ products|length }} PRODUCTS
+    </span>
+
+</div>
 
 
+<!-- FILTER BACKGROUND -->
+<div
+    class="velora-filter-overlay"
+    id="velora-filter-overlay"
+></div>
+
+
+<!-- FILTER DRAWER -->
+<aside
+    class="velora-filter-drawer"
+    id="velora-filter-drawer"
+    aria-label="Product filters"
+    aria-hidden="true"
+>
+
+    <div class="velora-filter-header">
+
+        <h2>Refine Your Search</h2>
+
+        <button
+            type="button"
+            class="velora-filter-close"
+            id="velora-filter-close"
+            aria-label="Close filters"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <form method="get" action="{% url 'shop' %}">
+
+        <!-- CATEGORY FILTER -->
+        <div class="velora-filter-group">
+
+            <h3>Category</h3>
+
+            <select name="category">
+
+                <option value="all"
+                    {% if category == 'all' %}selected{% endif %}>
+                    All Collections
+                </option>
+
+                {% for item in categories %}
+
+                    <option
+                        value="{{ item.slug }}"
+                        {% if category == item.slug %}selected{% endif %}
+                    >
+                        {{ item.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- SEARCH FILTER -->
+        <div class="velora-filter-group">
+
+            <h3>Search</h3>
+
+            <input
+                type="search"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search products..."
+            >
+
+        </div>
+
+
+        <!-- PRICE FILTER -->
+        <div class="velora-filter-group">
+
+            <h3>Price Range</h3>
+
+            <div class="velora-price-inputs">
+
+                <input
+                    type="number"
+                    name="min_price"
+                    min="0"
+                    step="1"
+                    value="{{ min_price }}"
+                    placeholder="Min ₹"
+                >
+
+                <input
+                    type="number"
+                    name="max_price"
+                    min="0"
+                    step="1"
+                    value="{{ max_price }}"
+                    placeholder="Max ₹"
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- MATERIAL FILTER -->
+        <div class="velora-filter-group">
+
+            <h3>Material</h3>
+
+            <select name="material">
+
+                <option value="">All Materials</option>
+
+                {% for value, label in material_choices %}
+
+                    <option
+                        value="{{ value }}"
+                        {% if material == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- DELIVERY FILTER -->
+        <div class="velora-filter-group">
+
+            <h3>Estimated Delivery</h3>
+
+            <select name="delivery">
+
+                <option value="">Any Delivery Time</option>
+
+                <option
+                    value="3"
+                    {% if delivery == '3' %}selected{% endif %}
+                >
+                    Within 3 days
+                </option>
+
+                <option
+                    value="5"
+                    {% if delivery == '5' %}selected{% endif %}
+                >
+                    Within 5 days
+                </option>
+
+                <option
+                    value="7"
+                    {% if delivery == '7' %}selected{% endif %}
+                >
+                    Within 7 days
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- AVAILABILITY FILTER -->
+        <div class="velora-filter-group">
+
+            <h3>Availability</h3>
+
+            <label class="velora-filter-option">
+
+                <input
+                    type="checkbox"
+                    name="availability"
+                    value="in_stock"
+                    {% if availability == 'in_stock' %}checked{% endif %}
+                >
+
+                In Stock Only
+
+            </label>
+
+        </div>
+
+
+        <!-- FILTER BUTTONS -->
+        <div class="velora-filter-actions">
+
+            <button
+                type="submit"
+                class="velora-apply-button"
+            >
+                APPLY FILTERS
+            </button>
+
+            <a
+                href="{% url 'shop' %}"
+                class="velora-clear-button"
+            >
+                CLEAR ALL
+            </a>
+
+        </div>
+
+    </form>
+
+</aside>
+
+
+<!-- PRODUCT GRID -->
 <div class="store-grid">
 
     {% for product in products %}
 
         <article class="store-card">
 
-            <a href="{% url 'product_detail' product.id %}">
+            <!-- PRODUCT IMAGE AND WISHLIST -->
+            <div class="store-card-image">
 
-                <div class="store-card-image">
+                <a
+                    href="{% url 'product_detail' product.id %}"
+                    class="store-card-image-link"
+                >
 
                     {% if product.display_image %}
 
@@ -78,11 +502,60 @@
 
                     {% endif %}
 
-                </div>
-
-            </a>
+                </a>
 
 
+                <!-- WISHLIST HEART BUTTON -->
+                {% if user.is_authenticated %}
+
+                    <form
+                        method="post"
+                        action="{% url 'wishlist_toggle' product.id %}"
+                        class="velora-heart-form"
+                    >
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="next"
+                            value="{{ request.get_full_path }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="velora-heart-button {% if product.id in wishlist_product_ids %}is-wishlisted{% endif %}"
+                            aria-label="{% if product.id in wishlist_product_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}"
+                            title="{% if product.id in wishlist_product_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}"
+                        >
+
+                            {% if product.id in wishlist_product_ids %}
+                                ♥
+                            {% else %}
+                                ♡
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a
+                        href="{% url 'login' %}?next={% url 'shop' %}"
+                        class="velora-heart-button"
+                        aria-label="Login to add to wishlist"
+                        title="Login to add to wishlist"
+                    >
+                        ♡
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- PRODUCT INFORMATION -->
             <div class="store-card-body">
 
                 <small>{{ product.category.name|upper }}</small>
@@ -96,6 +569,7 @@
                 <strong>₹{{ product.price }}</strong>
 
 
+                <!-- PRODUCT ACTIONS -->
                 <div class="store-card-actions">
 
                     <a
@@ -108,7 +582,10 @@
 
                     {% if user.is_authenticated %}
 
-                        <form method="post" action="{% url 'cart_add' product.id %}">
+                        <form
+                            method="post"
+                            action="{% url 'cart_add' product.id %}"
+                        >
 
                             {% csrf_token %}
 
@@ -144,5 +621,60 @@
     {% endfor %}
 
 </div>
+
+
+<!-- FILTER DRAWER JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const openButton = document.getElementById("velora-filter-open");
+    const closeButton = document.getElementById("velora-filter-close");
+    const drawer = document.getElementById("velora-filter-drawer");
+    const overlay = document.getElementById("velora-filter-overlay");
+
+    if (!openButton || !closeButton || !drawer || !overlay) {
+        return;
+    }
+
+    function openFilters() {
+
+        drawer.classList.add("is-open");
+        overlay.classList.add("is-open");
+
+        drawer.setAttribute("aria-hidden", "false");
+        openButton.setAttribute("aria-expanded", "true");
+
+        document.body.style.overflow = "hidden";
+
+    }
+
+    function closeFilters() {
+
+        drawer.classList.remove("is-open");
+        overlay.classList.remove("is-open");
+
+        drawer.setAttribute("aria-hidden", "true");
+        openButton.setAttribute("aria-expanded", "false");
+
+        document.body.style.overflow = "";
+
+    }
+
+    openButton.addEventListener("click", openFilters);
+
+    closeButton.addEventListener("click", closeFilters);
+
+    overlay.addEventListener("click", closeFilters);
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+            closeFilters();
+        }
+
+    });
+
+});
+</script>
 
 {% endblock %}

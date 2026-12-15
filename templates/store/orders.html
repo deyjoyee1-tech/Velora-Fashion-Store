@@ -176,6 +176,83 @@
     color: #985b55;
 }
 
+/* =========================================
+   PAYMENT STATUS
+========================================= */
+
+.payment-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 17px 19px;
+    background: #faf8f5;
+    border: 1px solid #eee7de;
+}
+
+.payment-info-label {
+    display: block;
+    color: #897b6d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.payment-method-text {
+    color: #49372a;
+    font-size: 12px;
+}
+
+.payment-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .6px;
+}
+
+.payment-status-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.payment-paid {
+    color: #54734c;
+    background: #edf4e9;
+}
+
+.payment-pending {
+    color: #98733e;
+    background: #f8f1e5;
+}
+
+.payment-failed {
+    color: #985b55;
+    background: #f8eeee;
+}
+
+.payment-cod {
+    color: #786044;
+    background: #f1eee7;
+}
+
+.payment-demo {
+    color: #766b8a;
+    background: #f1eef6;
+}
+
+
+
 .order-items-heading {
     font: 21px Georgia, serif;
     font-weight: 400;
@@ -840,6 +917,60 @@
                         <span class="order-status {% if order.status == 'CANCELLED' %}order-status-cancelled{% endif %}">
                             {{ order.get_status_display }}
                         </span>
+                                        </div>
+
+                    <!-- PAYMENT INFORMATION -->
+
+                    <div class="payment-info">
+
+                        <div>
+                            <span class="payment-info-label">
+                                Payment Method
+                            </span>
+
+                            <span class="payment-method-text">
+                                {{ order.get_payment_method_display }}
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="payment-info-label">
+                                Payment Status
+                            </span>
+
+                            {% if order.payment_method == 'COD' %}
+
+                                <span class="payment-status-badge payment-cod">
+                                    Pay on Delivery
+                                </span>
+
+                            {% elif order.payment_status == 'Paid' %}
+
+                                <span class="payment-status-badge payment-paid">
+                                    Paid
+                                </span>
+
+                            {% elif order.payment_status == 'Failed' or order.payment_status == 'Payment Failed' %}
+
+                                <span class="payment-status-badge payment-failed">
+                                    Failed
+                                </span>
+
+                            {% elif order.payment_method == 'ONLINE_DEMO' %}
+
+                                <span class="payment-status-badge payment-demo">
+                                    Demo — Not Charged
+                                </span>
+
+                            {% else %}
+
+                                <span class="payment-status-badge payment-pending">
+                                    Pending
+                                </span>
+
+                            {% endif %}
+                        </div>
+
                     </div>
 
                     <!-- ORDER TRACKING -->

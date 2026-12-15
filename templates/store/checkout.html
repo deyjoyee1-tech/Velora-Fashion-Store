@@ -10,107 +10,172 @@
     <h1>Delivery & Checkout</h1>
 </div>
 
+<div class="velora-checkout-layout">
 
-<div style="
-    display:grid;
-    grid-template-columns:minmax(0,2fr) minmax(260px,1fr);
-    gap:35px;
-    align-items:start;
-">
+    <section class="store-panel velora-checkout-form">
 
-    <section class="store-panel" style="max-width:none;margin:0">
+        {% if razorpay_order_id %}
 
-        <form class="store-form" method="post">
+            <div class="payment-section">
 
-            {% csrf_token %}
+                <h2>Complete Your Payment</h2>
 
-            <p>
-                <label for="full_name">FULL NAME</label>
-                <input
-                    id="full_name"
-                    name="full_name"
-                    value="{{ request.user.get_full_name }}"
-                    required
+                <p>
+                    Your order is ready. Complete the secure payment
+                    to confirm your VÊLORA purchase.
+                </p>
+
+                <p class="payment-amount">
+                    ₹{{ total }}
+                </p>
+
+                <button
+                    type="button"
+                    id="razorpay-pay-button"
+                    class="payment-button"
                 >
-            </p>
+                    PAY ₹{{ total }} SECURELY
+                </button>
 
-            <p>
-                <label for="email">EMAIL</label>
-                <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value="{{ request.user.email }}"
-                    required
-                >
-            </p>
+                <p class="payment-note">
+                    Secure payment powered by Razorpay Test Mode.
+                </p>
 
-            <p>
-                <label for="phone">PHONE</label>
-                <input
-                    id="phone"
-                    type="tel"
-                    name="phone"
-                    required
-                >
-            </p>
+                <div id="payment-message" role="status"></div>
 
-            <p>
-                <label for="address">DELIVERY ADDRESS</label>
-                <textarea
-                    id="address"
-                    name="address"
-                    rows="3"
-                    required
-                ></textarea>
-            </p>
+                <form id="razorpay-csrf-form" style="display:none;">
+                    {% csrf_token %}
+                </form>
 
-            <p>
-                <label for="city">CITY</label>
-                <input id="city" name="city" required>
-            </p>
+            </div>
 
-            <p>
-                <label for="state">STATE</label>
-                <input id="state" name="state" required>
-            </p>
+        {% else %}
 
-            <p>
-                <label for="postal_code">POSTAL CODE</label>
-                <input
-                    id="postal_code"
-                    name="postal_code"
-                    inputmode="numeric"
-                    required
-                >
-            </p>
+            <form class="store-form" method="post" id="checkout-form">
 
-            <p>
-                <label for="payment_method">PAYMENT METHOD</label>
+                {% csrf_token %}
 
-                <select id="payment_method" name="payment_method">
+                <p>
+                    <label for="full_name">FULL NAME</label>
+                    <input
+                        id="full_name"
+                        name="full_name"
+                        type="text"
+                        value="{{ form_data.full_name|default:request.user.get_full_name }}"
+                        required
+                        autocomplete="name"
+                    >
+                </p>
 
-                    <option value="COD">
-                        Cash on Delivery
-                    </option>
+                <p>
+                    <label for="email">EMAIL</label>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ form_data.email|default:request.user.email }}"
+                        required
+                        autocomplete="email"
+                    >
+                </p>
 
-                    <option value="ONLINE_DEMO">
-                        Online Payment (Demo only - no real charge)
-                    </option>
+                <p>
+                    <label for="phone">PHONE</label>
+                    <input
+                        id="phone"
+                        type="tel"
+                        name="phone"
+                        value="{{ form_data.phone|default:'' }}"
+                        required
+                        autocomplete="tel"
+                    >
+                </p>
 
-                </select>
-            </p>
+                <p>
+                    <label for="address">DELIVERY ADDRESS</label>
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows="3"
+                        required
+                        autocomplete="street-address"
+                    >{{ form_data.address|default:'' }}</textarea>
+                </p>
 
-            <button type="submit">
-                PLACE ORDER
-            </button>
+                <p>
+                    <label for="city">CITY</label>
+                    <input
+                        id="city"
+                        name="city"
+                        type="text"
+                        value="{{ form_data.city|default:'' }}"
+                        required
+                        autocomplete="address-level2"
+                    >
+                </p>
 
-        </form>
+                <p>
+                    <label for="state">STATE</label>
+                    <input
+                        id="state"
+                        name="state"
+                        type="text"
+                        value="{{ form_data.state|default:'' }}"
+                        required
+                        autocomplete="address-level1"
+                    >
+                </p>
+
+                <p>
+                    <label for="postal_code">POSTAL CODE</label>
+                    <input
+                        id="postal_code"
+                        name="postal_code"
+                        type="text"
+                        inputmode="numeric"
+                        value="{{ form_data.postal_code|default:'' }}"
+                        required
+                        autocomplete="postal-code"
+                    >
+                </p>
+
+                <p>
+                    <label for="payment_method">PAYMENT METHOD</label>
+
+                    <select
+                        id="payment_method"
+                        name="payment_method"
+                        required
+                    >
+
+                        <option
+                            value="COD"
+                            {% if form_data.payment_method == 'COD' %}selected{% endif %}
+                        >
+                            Cash on Delivery
+                        </option>
+
+                        <option
+                            value="RAZORPAY"
+                            {% if form_data.payment_method == 'RAZORPAY' %}selected{% endif %}
+                        >
+                            Pay Online (Razorpay)
+                        </option>
+
+                    </select>
+                </p>
+
+                <button type="submit" id="checkout-submit-button">
+                    CONTINUE TO CHECKOUT
+                </button>
+
+            </form>
+
+        {% endif %}
 
     </section>
 
-
-    <aside class="store-panel" style="max-width:none;margin:0;height:max-content">
+    <aside class="store-panel velora-order-summary">
 
         <h2>Order Summary</h2>
 
@@ -145,8 +210,7 @@
         <h3>Total: ₹{{ total }}</h3>
 
         <small>
-            Online payment is a demonstration only.
-            No real payment will be processed.
+            Free shipping on orders above ₹1999.
         </small>
 
     </aside>
@@ -154,16 +218,237 @@
 </div>
 
 
+{% if razorpay_order_id %}
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+(function () {
+
+    const payButton = document.getElementById('razorpay-pay-button');
+    const messageBox = document.getElementById('payment-message');
+
+    if (!payButton || !messageBox) {
+        return;
+    }
+
+    payButton.addEventListener('click', function () {
+
+        if (typeof Razorpay === 'undefined') {
+            messageBox.textContent =
+                'Unable to load Razorpay. Please check your internet connection and refresh the page.';
+            return;
+        }
+
+        payButton.disabled = true;
+        payButton.textContent = 'OPENING PAYMENT...';
+
+        const options = {
+
+            key: '{{ razorpay_key_id|escapejs }}',
+
+            amount: '{{ razorpay_amount }}',
+
+            currency: 'INR',
+
+            name: 'VÊLORA Fashion Store',
+
+            description: 'Fashion Order Payment',
+
+            order_id: '{{ razorpay_order_id|escapejs }}',
+
+            prefill: {
+                name: '{{ razorpay_order.full_name|escapejs }}',
+                email: '{{ razorpay_order.email|escapejs }}',
+                contact: '{{ razorpay_order.phone|escapejs }}'
+            },
+
+            theme: {
+                color: '#92734c'
+            },
+
+            handler: async function (response) {
+
+                messageBox.textContent = 'Verifying your payment...';
+                payButton.textContent = 'VERIFYING PAYMENT...';
+
+                const csrfInput = document.querySelector(
+                    '#razorpay-csrf-form [name=csrfmiddlewaretoken]'
+                );
+
+                if (!csrfInput) {
+                    messageBox.textContent =
+                        'Security verification failed. Please refresh the page.';
+                    payButton.disabled = false;
+                    return;
+                }
+
+                const formData = new URLSearchParams();
+
+                formData.append(
+                    'razorpay_payment_id',
+                    response.razorpay_payment_id
+                );
+
+                formData.append(
+                    'razorpay_order_id',
+                    response.razorpay_order_id
+                );
+
+                formData.append(
+                    'razorpay_signature',
+                    response.razorpay_signature
+                );
+
+                try {
+
+                    const result = await fetch(
+                        '{% url "verify_razorpay_payment" razorpay_order.id %}',
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'Content-Type':
+                                    'application/x-www-form-urlencoded;charset=UTF-8',
+
+                                'X-CSRFToken': csrfInput.value
+                            },
+
+                            body: formData.toString()
+                        }
+                    );
+
+                    const data = await result.json();
+
+                    if (result.ok && data.success) {
+                        window.location.href = data.redirect_url;
+                        return;
+                    }
+
+                    messageBox.textContent =
+                        data.message || 'Payment verification failed.';
+
+                    payButton.disabled = false;
+                    payButton.textContent = 'TRY PAYMENT AGAIN';
+
+                } catch (error) {
+
+                    messageBox.textContent =
+                        'We could not confirm the payment. Please contact VÊLORA support before trying again.';
+
+                    payButton.disabled = false;
+                    payButton.textContent = 'PAYMENT STATUS UNKNOWN';
+
+                }
+
+            },
+
+            modal: {
+                ondismiss: function () {
+
+                    messageBox.textContent =
+                        'Payment window closed. Your order is still awaiting payment.';
+
+                    payButton.disabled = false;
+                    payButton.textContent = 'PAY ₹{{ total }} SECURELY';
+
+                }
+            }
+
+        };
+
+        const paymentWindow = new Razorpay(options);
+
+        paymentWindow.on('payment.failed', function (response) {
+
+            messageBox.textContent =
+                response.error.description ||
+                'Payment failed. Please try again.';
+
+            payButton.disabled = false;
+            payButton.textContent = 'TRY PAYMENT AGAIN';
+
+        });
+
+        paymentWindow.open();
+
+    });
+
+})();
+</script>
+
+{% endif %}
+
+
 <style>
+
+.velora-checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: 35px;
+    align-items: start;
+}
+
+.velora-checkout-form,
+.velora-order-summary {
+    max-width: none;
+    margin: 0;
+}
+
+.velora-order-summary {
+    height: max-content;
+}
+
+.payment-section {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.payment-amount {
+    font-size: 25px;
+    font-weight: 600;
+    margin: 25px 0;
+}
+
+.payment-button {
+    background: #92734c;
+    color: white;
+    border: 0;
+    padding: 15px 30px;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.payment-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.payment-note {
+    font-size: 12px;
+    margin-top: 18px;
+    color: #8b7b66;
+}
+
+#payment-message {
+    margin-top: 15px;
+}
+
 @media (max-width: 700px) {
-    .store-panel {
+
+    .velora-checkout-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .velora-checkout-form,
+    .velora-order-summary {
         min-width: 0;
     }
 
-    .store-panel[style*="grid"] {
-        grid-template-columns: 1fr !important;
-    }
 }
+
 </style>
 
 {% endblock %}

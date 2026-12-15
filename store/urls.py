@@ -22,6 +22,11 @@ urlpatterns = [
     path('wishlist/toggle/<int:product_id>/', views.wishlist_toggle, name='wishlist_toggle'),
 
     path('checkout/', views.checkout, name='checkout'),
+    path(
+    'payment/razorpay/verify/<int:order_id>/',
+    views.verify_razorpay_payment,
+    name='verify_razorpay_payment'
+),
     path('orders/', views.orders, name='orders'),
     path('orders/success/<int:order_id>/', views.order_success, name='order_success'),
 path(

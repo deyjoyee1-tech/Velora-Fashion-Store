@@ -1,6 +1,11 @@
 
 from decimal import Decimal
 
+import hashlib
+import hmac
+import requests
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import (
     authenticate,
@@ -13,6 +18,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
 from django.db import transaction
 from django.db.models import Q, Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -60,10 +66,14 @@ def shop(request):
     categories = Category.objects.filter(is_active=True)
 
     category = request.GET.get('category', 'all').strip().lower()
-    search = request.GET.get('search', '').strip()
 
     if category != 'all':
         products = products.filter(category__slug=category)
+
+    search = request.GET.get(
+        'q',
+        request.GET.get('search', '')
+    ).strip()
 
     if search:
         products = products.filter(
@@ -72,9 +82,64 @@ def shop(request):
             | Q(category__name__icontains=search)
         )
 
-    selected_category = categories.filter(slug=category).first()
+    min_price = request.GET.get('min_price', '').strip()
+    max_price = request.GET.get('max_price', '').strip()
+
+    try:
+        if min_price:
+            min_value = Decimal(min_price)
+
+            if min_value.is_finite() and min_value >= 0:
+                products = products.filter(price__gte=min_value)
+            else:
+                min_price = ''
+
+    except (ValueError, TypeError, ArithmeticError):
+        min_price = ''
+
+    try:
+        if max_price:
+            max_value = Decimal(max_price)
+
+            if max_value.is_finite() and max_value >= 0:
+                products = products.filter(price__lte=max_value)
+            else:
+                max_price = ''
+
+    except (ValueError, TypeError, ArithmeticError):
+        max_price = ''
+
+    material = request.GET.get('material', '').strip().upper()
+
+    valid_materials = dict(Product.MATERIAL_CHOICES)
+
+    if material in valid_materials:
+        products = products.filter(material=material)
+    else:
+        material = ''
+
+    delivery = request.GET.get('delivery', '').strip()
+
+    if delivery in ['3', '5', '7']:
+        products = products.filter(
+            estimated_delivery_days__lte=int(delivery)
+        )
+    else:
+        delivery = ''
+
+    availability = request.GET.get('availability', '').strip()
+
+    if availability == 'in_stock':
+        products = products.filter(stock__gt=0)
+    else:
+        availability = ''
+
+    selected_category = categories.filter(
+        slug=category
+    ).first()
 
     wishlist_product_ids = set()
+
     if request.user.is_authenticated:
         wishlist_product_ids = set(
             WishlistItem.objects.filter(
@@ -86,12 +151,20 @@ def shop(request):
         'products': products.order_by('-created_at'),
         'categories': categories,
         'category': category,
-        'category_name': selected_category.name if selected_category else 'All Collections',
+        'category_name': (
+            selected_category.name
+            if selected_category
+            else 'All Collections'
+        ),
         'search': search,
         'wishlist_product_ids': wishlist_product_ids,
+        'min_price': min_price,
+        'max_price': max_price,
+        'material': material,
+        'delivery': delivery,
+        'availability': availability,
+        'material_choices': Product.MATERIAL_CHOICES,
     })
-
-
 
 
 def product_detail(request, product_id):
@@ -404,15 +477,12 @@ def checkout(request):
         else Decimal('99.00')
     )
 
+    total = subtotal + shipping
+
     if request.method == 'POST':
         required = [
-            'full_name',
-            'email',
-            'phone',
-            'address',
-            'city',
-            'state',
-            'postal_code',
+            'full_name', 'email', 'phone', 'address',
+            'city', 'state', 'postal_code',
         ]
 
         data = {
@@ -425,18 +495,29 @@ def checkout(request):
                 request,
                 'Please complete every delivery address field.'
             )
+            return redirect('checkout')
 
-        else:
-            payment = request.POST.get('payment_method', 'COD')
+        payment = request.POST.get('payment_method', 'COD')
 
-            if payment not in dict(Order.PAYMENT_CHOICES):
-                payment = 'COD'
+        if payment not in dict(Order.PAYMENT_CHOICES):
+            messages.error(request, 'Invalid payment method.')
+            return redirect('checkout')
+
+        # RAZORPAY ONLINE PAYMENT
+        if payment == 'RAZORPAY':
+
+            if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
+                messages.error(
+                    request,
+                    'Razorpay configuration is missing. Please try again later.'
+                )
+                return redirect('checkout')
 
             order_error = None
+            product_totals = {}
+            locked_products = {}
 
             with transaction.atomic():
-                locked_products = {}
-                product_totals = {}
 
                 for item in cart_items:
                     product = locked_products.get(item.product_id)
@@ -458,15 +539,13 @@ def checkout(request):
 
                     if product.size_options and item.size not in product.size_options:
                         order_error = (
-                            f'The selected size for {product.name} is no longer available. '
-                            'Please remove it from your bag and select another size.'
+                            f'The selected size for {product.name} is no longer available.'
                         )
                         break
 
                     if not product.size_options and item.size:
                         order_error = (
-                            f'The size options for {product.name} have changed. '
-                            'Please remove it from your bag and add it again.'
+                            f'The size options for {product.name} have changed.'
                         )
                         break
 
@@ -476,7 +555,8 @@ def checkout(request):
 
                         if quantity > product.stock:
                             order_error = (
-                                f'Only {product.stock} item(s) of {product.name} are available.'
+                                f'Only {product.stock} item(s) of '
+                                f'{product.name} are available.'
                             )
                             break
 
@@ -484,15 +564,11 @@ def checkout(request):
                     order = Order.objects.create(
                         user=request.user,
                         **data,
-                        payment_method=payment,
-                        payment_status=(
-                            'Demo - Not Charged'
-                            if payment == 'ONLINE_DEMO'
-                            else 'Pay on Delivery'
-                        ),
+                        payment_method='RAZORPAY',
+                        payment_status='Pending',
                         subtotal=subtotal,
                         shipping=shipping,
-                        total=subtotal + shipping,
+                        total=total,
                     )
 
                     for item in cart_items:
@@ -507,24 +583,301 @@ def checkout(request):
                             quantity=item.quantity,
                         )
 
-                    for product_id, quantity in product_totals.items():
-                        product = locked_products[product_id]
-                        product.stock -= quantity
-                        product.save(update_fields=['stock'])
-
-                    CartItem.objects.filter(user=request.user).delete()
-
             if order_error:
                 messages.error(request, order_error)
                 return redirect('cart')
 
-            return redirect('order_success', order_id=order.id)
+            try:
+                response = requests.post(
+                    'https://api.razorpay.com/v1/orders',
+                    auth=(
+                        settings.RAZORPAY_KEY_ID,
+                        settings.RAZORPAY_KEY_SECRET
+                    ),
+                    json={
+                        'amount': int(total * 100),
+                        'currency': 'INR',
+                        'receipt': str(order.order_number),
+                    },
+                    timeout=20
+                )
+
+                response.raise_for_status()
+
+                razorpay_order = response.json()
+                razorpay_order_id = razorpay_order.get('id')
+
+                if not razorpay_order_id:
+                    raise ValueError(
+                        'Razorpay did not return an order ID.'
+                    )
+
+                order.razorpay_order_id = razorpay_order_id
+                order.save(update_fields=['razorpay_order_id'])
+
+            except Exception as e:
+                print('\n========== RAZORPAY ORDER ERROR ==========')
+                print(type(e).__name__, str(e))
+
+                if 'response' in locals():
+                    print('RAZORPAY RESPONSE:', response.text)
+
+                print('==========================================\n')
+
+                order.delete()
+
+                messages.error(
+                    request,
+                    'Unable to start Razorpay payment. Please try again.'
+                )
+                return redirect('checkout')
+
+            return render(request, 'store/checkout.html', {
+                'items': cart_items,
+                'subtotal': subtotal,
+                'shipping': shipping,
+                'total': total,
+                'razorpay_order_id': order.razorpay_order_id,
+                'razorpay_key_id': settings.RAZORPAY_KEY_ID,
+                'razorpay_amount': int(total * 100),
+                'razorpay_order': order,
+            })
+
+        # COD / LEGACY CHECKOUT
+        order_error = None
+
+        with transaction.atomic():
+            locked_products = {}
+            product_totals = {}
+
+            for item in cart_items:
+                product = locked_products.get(item.product_id)
+
+                if product is None:
+                    product = Product.objects.select_for_update().get(
+                        pk=item.product_id
+                    )
+                    locked_products[item.product_id] = product
+
+                product_totals[item.product_id] = (
+                    product_totals.get(item.product_id, 0)
+                    + item.quantity
+                )
+
+                if not product.is_available:
+                    order_error = f'{product.name} is no longer available.'
+                    break
+
+                if product.size_options and item.size not in product.size_options:
+                    order_error = (
+                        f'The selected size for {product.name} is no longer available.'
+                    )
+                    break
+
+                if not product.size_options and item.size:
+                    order_error = (
+                        f'The size options for {product.name} have changed.'
+                    )
+                    break
+
+            if not order_error:
+                for product_id, quantity in product_totals.items():
+                    product = locked_products[product_id]
+
+                    if quantity > product.stock:
+                        order_error = (
+                            f'Only {product.stock} item(s) of {product.name} are available.'
+                        )
+                        break
+
+            if not order_error:
+                order = Order.objects.create(
+                    user=request.user,
+                    **data,
+                    payment_method=payment,
+                    payment_status=(
+                        'Demo - Not Charged'
+                        if payment == 'ONLINE_DEMO'
+                        else 'Pay on Delivery'
+                    ),
+                    subtotal=subtotal,
+                    shipping=shipping,
+                    total=total,
+                )
+
+                for item in cart_items:
+                    product = locked_products[item.product_id]
+
+                    OrderItem.objects.create(
+                        order=order,
+                        product=product,
+                        product_name=product.name,
+                        unit_price=product.price,
+                        size=item.size,
+                        quantity=item.quantity,
+                    )
+
+                for product_id, quantity in product_totals.items():
+                    product = locked_products[product_id]
+                    product.stock -= quantity
+                    product.save(update_fields=['stock'])
+
+                CartItem.objects.filter(user=request.user).delete()
+
+        if order_error:
+            messages.error(request, order_error)
+            return redirect('cart')
+
+        return redirect('order_success', order_id=order.id)
 
     return render(request, 'store/checkout.html', {
         'items': cart_items,
         'subtotal': subtotal,
         'shipping': shipping,
-        'total': subtotal + shipping,
+        'total': total,
+    })
+
+
+@login_required
+@require_POST
+def verify_razorpay_payment(request, order_id):
+    order = get_object_or_404(
+        Order,
+        pk=order_id,
+        user=request.user,
+        payment_method='RAZORPAY'
+    )
+
+    payment_id = request.POST.get('razorpay_payment_id', '').strip()
+    submitted_order_id = request.POST.get('razorpay_order_id', '').strip()
+    signature = request.POST.get('razorpay_signature', '').strip()
+
+    if not payment_id or not submitted_order_id or not signature:
+        return JsonResponse({
+            'success': False,
+            'message': 'Payment verification details are missing.'
+        }, status=400)
+
+    if submitted_order_id != order.razorpay_order_id:
+        return JsonResponse({
+            'success': False,
+            'message': 'Payment order does not match.'
+        }, status=400)
+
+    if order.payment_status == 'Paid':
+        return JsonResponse({
+            'success': True,
+            'redirect_url': redirect(
+                'order_success',
+                order_id=order.id
+            ).url
+        })
+
+    generated_signature = hmac.new(
+        settings.RAZORPAY_KEY_SECRET.encode('utf-8'),
+        f'{submitted_order_id}|{payment_id}'.encode('utf-8'),
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(generated_signature, signature):
+        return JsonResponse({
+            'success': False,
+            'message': 'Payment verification failed. Please contact support if money was deducted.'
+        }, status=400)
+
+    try:
+        with transaction.atomic():
+            locked_order = Order.objects.select_for_update().get(
+                pk=order.id,
+                user=request.user
+            )
+
+            if locked_order.payment_status == 'Paid':
+                return JsonResponse({
+                    'success': True,
+                    'redirect_url': redirect(
+                        'order_success',
+                        order_id=locked_order.id
+                    ).url
+                })
+
+            order_items = list(
+                OrderItem.objects.filter(
+                    order=locked_order
+                ).select_related('product')
+            )
+
+            if not order_items:
+                return JsonResponse({
+                    'success': False,
+                    'message': 'Order items could not be found. Please contact support.'
+                }, status=400)
+
+            product_totals = {}
+
+            for item in order_items:
+                if not item.product_id:
+                    return JsonResponse({
+                        'success': False,
+                        'message': 'A product in this order is unavailable. Please contact support.'
+                    }, status=400)
+
+                product_totals[item.product_id] = (
+                    product_totals.get(item.product_id, 0)
+                    + item.quantity
+                )
+
+            locked_products = {}
+
+            for product_id, quantity in product_totals.items():
+                product = Product.objects.select_for_update().get(
+                    pk=product_id
+                )
+
+                if not product.is_available or product.stock < quantity:
+                    return JsonResponse({
+                        'success': False,
+                        'message': (
+                            'Payment was received, but an item is no longer available. '
+                            'Please contact VÊLORA support for assistance.'
+                        )
+                    }, status=409)
+
+                locked_products[product_id] = product
+
+            for product_id, quantity in product_totals.items():
+                product = locked_products[product_id]
+                product.stock -= quantity
+                product.save(update_fields=['stock'])
+
+            locked_order.razorpay_payment_id = payment_id
+            locked_order.razorpay_signature = signature
+            locked_order.payment_status = 'Paid'
+
+            locked_order.save(update_fields=[
+                'razorpay_payment_id',
+                'razorpay_signature',
+                'payment_status',
+            ])
+
+            CartItem.objects.filter(user=request.user).delete()
+
+    except Exception as e:
+        print('\n========== PAYMENT VERIFICATION ERROR ==========')
+        print(type(e).__name__, str(e))
+        print('================================================\n')
+
+        return JsonResponse({
+            'success': False,
+            'message': 'We could not complete your order. Please contact support before attempting another payment.'
+        }, status=500)
+
+    return JsonResponse({
+        'success': True,
+        'redirect_url': redirect(
+            'order_success',
+            order_id=order.id
+        ).url
     })
 
 

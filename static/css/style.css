@@ -7264,31 +7264,205 @@ body > footer a:hover {
     background: transparent !important;
     border: none !important;
 }
+/* =========================================
+   VÊLORA — HOMEPAGE PRODUCT COLLECTION
+========================================= */
 
-.velora-heart-button {
-    all: unset;
+.velora-database-collection {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 75px 5%;
+    background: #faf8f4;
+}
+
+.velora-db-heading {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.velora-db-heading > span {
+    color: #987957;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.velora-db-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 500;
+    color: #332820;
+    margin: 12px 0;
+}
+
+.velora-db-heading h2 em {
+    color: #987957;
+}
+
+.velora-db-heading p {
+    color: #81766b;
+    font-size: 14px;
+}
+
+.velora-db-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.velora-db-card {
+    background: #fff;
+    border: 1px solid #eee7df;
+    overflow: hidden;
+    min-width: 0;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.velora-db-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(50, 35, 25, .09);
+}
+
+.velora-db-image {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #f2eee8;
+}
+
+.velora-db-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .5s ease;
+}
+
+.velora-db-card:hover .velora-db-image img {
+    transform: scale(1.04);
+}
+
+.velora-db-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #fff;
+    color: #514438;
+    padding: 7px 10px;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+}
+
+.velora-db-info {
+    padding: 17px;
+}
+
+.velora-db-category {
+    color: #987957;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.velora-db-info h3 {
+    margin: 9px 0 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.velora-db-info h3 a {
+    color: #332820;
+    text-decoration: none;
+}
+
+.velora-db-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.velora-db-bottom strong {
+    color: #332820;
+    font-size: 16px;
+}
+
+.velora-db-bottom span {
+    color: #758365;
+    font-size: 9px;
+    letter-spacing: .8px;
+}
+
+.velora-db-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.velora-db-actions a,
+.velora-db-actions button {
     box-sizing: border-box;
-    width: 43px !important;
-    height: 43px !important;
-    display: flex !important;
+    min-height: 42px;
+    width: 100%;
+    display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50% !important;
-    background: #ffffff !important;
-    color: #333333 !important;
-    font-size: 25px !important;
-    line-height: 1;
-    cursor: pointer;
+    padding: 10px 7px;
+    background: #332820;
+    color: #fff;
+    border: 1px solid #332820;
     text-decoration: none;
-    box-shadow: 0 3px 14px rgba(0,0,0,0.13);
-    transition: transform 0.25s ease, color 0.25s ease;
+    text-align: center;
+    font-family: inherit;
+    font-size: 9px;
+    letter-spacing: .8px;
+    cursor: pointer;
+    transition: all .25s ease;
 }
 
-.velora-heart-button:hover {
-    transform: scale(1.12);
-    color: #c03952 !important;
+.velora-db-actions form {
+    margin: 0;
+    width: 100%;
 }
 
-.velora-heart-button.is-wishlisted {
-    color: #d63355 !important;
+.velora-db-actions a:hover,
+.velora-db-actions button:hover {
+    background: #fff;
+    color: #332820;
+}
+
+.velora-db-actions .out-of-stock-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eee8e0;
+    color: #76695e;
+    font-size: 10px;
+}
+
+@media (max-width: 900px) {
+    .velora-db-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 560px) {
+    .velora-database-collection {
+        padding: 45px 4%;
+    }
+
+    .velora-db-info {
+        padding: 11px;
+    }
+
+    .velora-db-info h3 {
+        font-size: 14px;
+    }
+
+    .velora-db-actions {
+        grid-template-columns: 1fr;
+    }
 }

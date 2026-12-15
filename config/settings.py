@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load private environment variables from the project root .env file
+# Load private environment variables
 load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.environ.get(
@@ -17,8 +17,13 @@ SECRET_KEY = os.environ.get(
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 
+# RAZORPAY TEST CONFIGURATION
+RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '')
+RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
+
 DEBUG = True
 ALLOWED_HOSTS = []
+
 INSTALLED_APPS = [
     'jazzmin',
 
@@ -47,7 +52,6 @@ JAZZMIN_SETTINGS = {
             "name": "Visit Store",
             "url": "/",
             "new_window": True,
-
         },
     ],
 
@@ -58,7 +62,6 @@ JAZZMIN_SETTINGS = {
     },
 
     "show_ui_builder": False,
-
     "custom_css": "css/admin.css",
 }
 
@@ -74,7 +77,6 @@ JAZZMIN_UI_TWEAKS = {
     "sidebar_nav_legacy_style": False,
     "sidebar_nav_compact_style": False,
 }
-
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

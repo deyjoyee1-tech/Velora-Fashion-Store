@@ -26,20 +26,39 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = (
         'name',
         'category',
+        'product_type',
+        'material',
         'price',
+        'estimated_delivery_days',
         'available_sizes',
         'stock',
         'is_available',
     )
-    list_filter = ('category', 'is_available')
+
+    list_filter = (
+        'category',
+        'product_type',
+        'material',
+        'is_available',
+    )
+
     search_fields = ('name', 'description')
-    list_editable = ('price', 'stock', 'is_available')
+
+    list_editable = (
+        'product_type',
+        'material',
+        'price',
+        'estimated_delivery_days',
+        'stock',
+        'is_available',
+    )
 
     fieldsets = (
         ('Product Information', {
             'fields': (
                 'name',
                 'category',
+                'product_type',
                 'description',
                 'price',
             )
@@ -49,6 +68,13 @@ class ProductAdmin(admin.ModelAdmin):
                 'image_url',
                 'image_path',
             )
+        }),
+        ('Material & Delivery', {
+            'fields': (
+                'material',
+                'estimated_delivery_days',
+            ),
+            'description': 'Select the product material and enter its estimated delivery time in days.'
         }),
         ('Size & Stock', {
             'fields': (
@@ -85,6 +111,7 @@ class OrderAdmin(admin.ModelAdmin):
         'created_at',
         'delivered_at',
     )
+
     list_filter = ('status', 'payment_method', 'created_at')
     search_fields = ('order_number', 'full_name', 'email', 'phone')
     list_editable = ('status',)

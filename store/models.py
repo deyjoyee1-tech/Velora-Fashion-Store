@@ -1,9 +1,10 @@
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
-from datetime import timedelta
 
 
 class Category(models.Model):
@@ -55,26 +56,80 @@ class Category(models.Model):
 
 
 class Product(models.Model):
+
+    PRODUCT_TYPE_CHOICES = [
+        ('T_SHIRT', 'T-Shirt'),
+        ('SHIRT', 'Shirt'),
+        ('DRESS', 'Dress'),
+        ('TOP', 'Top'),
+        ('KURTA', 'Kurta'),
+        ('SAREE', 'Saree'),
+        ('JEANS', 'Jeans'),
+        ('TROUSERS', 'Trousers'),
+        ('SKIRT', 'Skirt'),
+        ('SHORTS', 'Shorts'),
+        ('OTHER', 'Other'),
+    ]
+
+    MATERIAL_CHOICES = [
+        ('COTTON', 'Cotton'),
+        ('LINEN', 'Linen'),
+        ('SILK', 'Silk'),
+        ('DENIM', 'Denim'),
+        ('POLYESTER', 'Polyester'),
+        ('RAYON', 'Rayon'),
+        ('WOOL', 'Wool'),
+        ('OTHER', 'Other'),
+    ]
+
     name = models.CharField(max_length=200)
+
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,
         related_name='products'
     )
+
+    product_type = models.CharField(
+        max_length=20,
+        choices=PRODUCT_TYPE_CHOICES,
+        blank=True,
+        default='',
+        db_index=True,
+        help_text="Select the clothing type, e.g. Dress, Shirt, T-Shirt."
+    )
+
+    material = models.CharField(
+        max_length=20,
+        choices=MATERIAL_CHOICES,
+        blank=True,
+        default='',
+        db_index=True
+    )
+
+    estimated_delivery_days = models.PositiveSmallIntegerField(
+        default=5,
+        help_text="Estimated delivery time in days."
+    )
+
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
+
     image_url = models.URLField(max_length=500, blank=True)
+
     image_path = models.CharField(
         max_length=255,
         blank=True,
         help_text="Path inside static/, e.g. images/shirt1.jpg"
     )
+
     available_sizes = models.CharField(
         max_length=200,
         blank=True,
         default='',
         help_text="Enter comma-separated sizes, e.g. XS, S, M, L, XL, XXL"
     )
+
     stock = models.PositiveIntegerField(default=0)
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -147,6 +202,7 @@ class WishlistItem(models.Model):
 
 
 class Order(models.Model):
+
     STATUS_CHOICES = [
         ('PLACED', 'Order Placed'),
         ('PROCESSING', 'Processing'),
@@ -157,7 +213,8 @@ class Order(models.Model):
 
     PAYMENT_CHOICES = [
         ('COD', 'Cash on Delivery'),
-        ('ONLINE_DEMO', 'Online Payment (Demo)'),
+        ('RAZORPAY', 'Razorpay Online Payment'),
+        ('ONLINE_DEMO', 'Online Payment (Demo - Legacy)'),
     ]
 
     user = models.ForeignKey(
@@ -173,12 +230,33 @@ class Order(models.Model):
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
     postal_code = models.CharField(max_length=12)
+
     payment_method = models.CharField(
         max_length=20,
         choices=PAYMENT_CHOICES,
         default='COD'
     )
+
     payment_status = models.CharField(max_length=30, default='Pending')
+
+    razorpay_order_id = models.CharField(
+        max_length=100,
+        blank=True,
+        default=''
+    )
+
+    razorpay_payment_id = models.CharField(
+        max_length=100,
+        blank=True,
+        default=''
+    )
+
+    razorpay_signature = models.CharField(
+        max_length=255,
+        blank=True,
+        default=''
+    )
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -230,7 +308,7 @@ class Order(models.Model):
             return 0
 
         remaining = self.return_exchange_deadline - timezone.now()
-        return max(0, (remaining.days + (remaining.seconds > 0)))
+        return max(0, remaining.days + (remaining.seconds > 0))
 
     @property
     def can_request_cancellation(self):
@@ -275,21 +353,17 @@ class OrderRequest(models.Model):
     TRACKING_CHOICES = [
         ('SUBMITTED', 'Request Submitted'),
         ('UNDER_REVIEW', 'Under Admin Review'),
-
         ('CANCEL_APPROVED', 'Cancellation Approved'),
         ('CANCELLATION_PROCESSING', 'Cancellation Processing'),
         ('CANCELLATION_COMPLETED', 'Cancellation Completed'),
-
         ('RETURN_APPROVED', 'Return Approved'),
         ('PICKUP_SCHEDULED', 'Pickup Scheduled'),
         ('ITEM_RECEIVED', 'Item Received'),
         ('REFUND_PROCESSING', 'Refund Processing'),
         ('REFUNDED', 'Refund Completed'),
-
         ('EXCHANGE_APPROVED', 'Exchange Approved'),
         ('REPLACEMENT_SHIPPED', 'Replacement Shipped'),
         ('EXCHANGE_COMPLETED', 'Exchange Completed'),
-
         ('REJECTED', 'Request Rejected'),
     ]
 
@@ -351,8 +425,6 @@ class OrderRequest(models.Model):
     reviewed_at = models.DateTimeField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
-        previous_status = None
-
         if self.pk:
             previous_status = (
                 OrderRequest.objects
@@ -360,8 +432,6 @@ class OrderRequest(models.Model):
                 .values_list('status', flat=True)
                 .first()
             )
-
-        status_changed = previous_status != self.status
 
         if self.status in ('APPROVED', 'REJECTED', 'COMPLETED'):
             if not self.reviewed_at:
@@ -397,8 +467,6 @@ class OrderRequest(models.Model):
 
         super().save(*args, **kwargs)
 
-        # Automatically cancel the associated order after approval.
-        # This also handles requests that were approved before this fix.
         if (
             self.status == 'APPROVED'
             and self.request_type == 'CANCEL'
@@ -416,7 +484,6 @@ class OrderRequest(models.Model):
         verbose_name_plural = 'Order Requests'
 
 
-# CUSTOMER PROFILE
 class CustomerProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -434,7 +501,6 @@ class CustomerProfile(models.Model):
         return f"{self.user.username}'s VÊLORA profile"
 
 
-# PASSWORD RESET AND VERIFICATION RECORDS
 class PasswordResetVerification(models.Model):
 
     CHANNEL_CHOICES = [

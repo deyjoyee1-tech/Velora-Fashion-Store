@@ -16,7 +16,7 @@
         <!-- PERSONAL INFORMATION -->
         <div class="profile-card">
             <h2>Personal Information</h2>
-            <p>Update your name and email address.</p>
+            <p>Update your name, email address and area.</p>
 
             <form method="post" class="store-form" id="profile-form">
                 {% csrf_token %}
@@ -36,6 +36,10 @@
                 <label>Email Address</label>
                 <input type="email" name="email"
                        value="{{ user.email }}" required>
+
+                <label>Area / Locality</label>
+                <input type="text" name="area"
+                       value="{{ profile.area }}" placeholder="Enter your area or locality">
 
                 <button type="submit" class="store-button">
                     SAVE CHANGES

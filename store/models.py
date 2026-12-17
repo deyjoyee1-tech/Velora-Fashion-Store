@@ -491,6 +491,7 @@ class CustomerProfile(models.Model):
         related_name='velora_profile'
     )
     phone_number = models.CharField(max_length=20, blank=True)
+    area = models.CharField(max_length=120, blank=True)
     phone_verified = models.BooleanField(default=False)
     phone_verified_at = models.DateTimeField(null=True, blank=True)
 

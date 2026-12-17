@@ -192,21 +192,50 @@ def register_view(request):
 
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
-        email = request.POST.get('email', '').strip()
 
-        if form.is_valid():
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        area = request.POST.get('area', '').strip()
+
+        if not first_name or not last_name or not email or not area:
+            messages.error(
+                request,
+                'Please fill in all personal information fields.'
+            )
+
+        elif form.is_valid():
             user = form.save(commit=False)
+            user.first_name = first_name
+            user.last_name = last_name
             user.email = email
             user.save()
 
+            profile, created = CustomerProfile.objects.get_or_create(
+                user=user
+            )
+            profile.area = area
+            profile.save(update_fields=['area'])
+
             login(request, user)
-            messages.success(request, 'Your VÊLORA account has been created.')
+
+            messages.success(
+                request,
+                'Your VÊLORA account has been created.'
+            )
 
             return redirect('home')
+
     else:
         form = UserCreationForm()
 
-    return render(request, 'store/register.html', {'form': form})
+    return render(request, 'store/register.html', {
+        'form': form,
+        'first_name': request.POST.get('first_name', '') if request.method == 'POST' else '',
+        'last_name': request.POST.get('last_name', '') if request.method == 'POST' else '',
+        'email': request.POST.get('email', '') if request.method == 'POST' else '',
+        'area': request.POST.get('area', '') if request.method == 'POST' else '',
+    })
 
 
 def login_view(request):
@@ -242,6 +271,11 @@ def logout_view(request):
 @login_required
 def profile_view(request):
     user = request.user
+
+    profile, created = CustomerProfile.objects.get_or_create(
+        user=user
+    )
+
     password_form = PasswordChangeForm(user)
 
     if request.method == 'POST':
@@ -251,6 +285,7 @@ def profile_view(request):
             first_name = request.POST.get('first_name', '').strip()
             last_name = request.POST.get('last_name', '').strip()
             email = request.POST.get('email', '').strip()
+            area = request.POST.get('area', '').strip()
 
             if not email:
                 messages.error(request, 'Email address cannot be empty.')
@@ -265,6 +300,9 @@ def profile_view(request):
                 user.last_name = last_name
                 user.email = email
                 user.save()
+
+                profile.area = area
+                profile.save(update_fields=['area'])
 
                 messages.success(request, 'Your profile has been updated.')
                 return redirect('profile')
@@ -285,6 +323,7 @@ def profile_view(request):
 
     return render(request, 'store/profile.html', {
         'user': user,
+        'profile': profile,
         'password_form': password_form,
     })
 
@@ -407,9 +446,8 @@ def cart_update(request, item_id):
 @require_POST
 def cart_remove(request, item_id):
     get_object_or_404(
-        CartItem,
-        pk=item_id,
-        user=request.user
+        CartItem.objects.filter(user=request.user),
+        pk=item_id
     ).delete()
 
     messages.success(request, 'Item removed from your bag.')
@@ -505,6 +543,12 @@ def checkout(request):
 
         # RAZORPAY ONLINE PAYMENT
         if payment == 'RAZORPAY':
+
+            print(
+                "CHECKOUT RAZORPAY:",
+                bool(settings.RAZORPAY_KEY_ID),
+                bool(settings.RAZORPAY_KEY_SECRET)
+            )
 
             if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
                 messages.error(

@@ -4,13 +4,15 @@ import logging
 
 from django.conf import settings
 from google import genai
+from google.genai import types
 
 from .models import Product
 
 
 logger = logging.getLogger(__name__)
 
-AI_MODEL = "gemini-3.5-flash-lite"
+AI_MODEL = "gemini-2.5-flash"
+AI_TIMEOUT_MS = 30000
 
 
 SYSTEM_INSTRUCTIONS = """
@@ -127,7 +129,12 @@ If the customer is only asking a general question, you may return
 an empty recommendations list.
 """
 
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=AI_TIMEOUT_MS
+            )
+        )
 
         response = client.models.generate_content(
             model=AI_MODEL,
@@ -158,7 +165,6 @@ an empty recommendations list.
         if not isinstance(recommendations, list):
             recommendations = []
 
-        # Only accept IDs that actually exist in the supplied catalogue.
         valid_ids = {
             item["id"] for item in catalog
         }

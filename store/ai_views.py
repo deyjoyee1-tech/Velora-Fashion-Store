@@ -51,6 +51,8 @@ def ai_chat(request):
     if not isinstance(history, list):
         history = []
 
+    print("VÊLORA AI: Request reached ai_views.py")
+
     result = get_fashion_response(
         message=message,
         history=history,
@@ -72,7 +74,6 @@ def ai_chat(request):
     if not isinstance(recommendations, list):
         recommendations = []
 
-    # Collect only valid product IDs.
     product_ids = []
 
     for item in recommendations[:4]:
@@ -84,7 +85,6 @@ def ai_chat(request):
         if isinstance(product_id, int) and not isinstance(product_id, bool):
             product_ids.append(product_id)
 
-    # Fetch real, available products from the database.
     products = Product.objects.filter(
         pk__in=product_ids,
         is_available=True,
@@ -97,7 +97,6 @@ def ai_chat(request):
         for product in products
     }
 
-    # Preserve the recommendation order returned by the AI.
     product_cards = []
 
     for item in recommendations[:4]:
@@ -136,7 +135,6 @@ def ai_chat(request):
             ),
         })
 
-    # Save only text in the conversation history.
     history.append({
         "role": "user",
         "content": message
